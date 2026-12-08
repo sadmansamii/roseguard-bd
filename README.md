@@ -8,7 +8,7 @@ app_port: 7860
 short_description: Calibrated on-device AI rose leaf screening for BD farmers
 ---
 
-# RoseGuard BD (গোলাপ-রক্ষক) — Beyond-Q1 Rose Leaf Disease Screening Platform
+# RoseGuard BD (গোলাপ-রক্ষক) — Calibrated ONNX Rose Leaf Disease Screening Platform
 
 **App Developer & Lead Researcher:** Sadman Sami (`0242310005101921`, Dept. of CSE, Daffodil International University)  
 **DIU CSE FYDP 2026 Research Repository:** https://github.com/sadmansamii/rose-leaf-disease-fydp

@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F4C3A" />
-  <title>RoseGuard BD — গোলাপ-রক্ষক AI | Beyond-Q1 Rose Leaf Screening</title>
+  <title>RoseGuard BD — গোলাপ-রক্ষক AI | Calibrated ONNX Rose Leaf Screening</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=4" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +18,7 @@
         <div class="brand-mark" aria-hidden="true">🌹</div>
         <div>
           <h1 id="brandTitle">গোলাপ-রক্ষক BD (RoseGuard)</h1>
-          <p id="brandSub">বাংলাদেশের গোলাপ চাষিদের জন্য ক্যালিব্রেটেড অন-ডিভাইস AI ডাক্তার</p>
+          <p id="brandSub">বাংলাদেশের গোলাপ চাষিদের জন্য ক্যালিব্রেটেড ONNX AI স্ক্রিনিং</p>
         </div>
       </div>
 
@@ -46,7 +46,7 @@
           সাভার, বিরুলিয়া ও যশোরের গোলাপ বাগানের জন্য — লিকেজ-অডিটেড ও সেফটি-গেটেড AI স্ক্রিনিং
         </strong>
         <div id="heroNote" style="font-size: 0.8rem; color: var(--muted);">
-          অন-ডিভাইস ONNX Runtime 1.32 • ৪ ফ্যামিলির ৭ মডেল থেকে বাছাইকৃত সেরা প্যারেটো মডেল • কড়া রোদের ঝলকানি গার্ডসহ
+          ONNX Runtime 1.32 • গ্যালারি ছবির জন্য Swin-Tiny/ConvNeXt এবং লাইভ ক্যামেরা প্রিভিউয়ে MobileNetV3 • কড়া রোদের ঝলকানি গার্ডসহ
         </div>
       </div>
       <div class="hero-badges">
@@ -69,6 +69,14 @@
           </div>
 
           <div id="dropzone" class="dropzone">
+            <div id="liveCamWrap" class="hidden" style="margin-bottom: 12px;">
+              <video id="liveVideo" autoplay playsinline muted style="width:100%; max-height:270px; border-radius:12px; background:#09140f; object-fit:cover;"></video>
+              <div id="liveStatusPill" class="badge" style="margin: 8px auto 6px;">⚡ MobileNetV3 লাইভ প্রিভিউ চলছে...</div>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-rose btn-sm" onclick="captureLiveForDeepConfirm()">🎯 ছবি লক করুন (Swin-Tiny নিশ্চিত পরীক্ষা)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="stopLiveCamera()">✖ বন্ধ করুন</button>
+              </div>
+            </div>
             <div id="previewBox" class="preview-box">
               <img id="previewImg" alt="Uploaded rose leaf preview" />
             </div>
@@ -76,17 +84,20 @@
               <div style="font-size: 2rem; margin-bottom: 4px;">📸🌿</div>
               <strong id="dropMainText">পাতার ছবি তুলুন বা এখানে টেনে ছেড়ে দিন</strong>
               <p id="dropSubText" style="font-size: 0.8rem; color: var(--muted); margin-top: 3px;">
-                একটি পাতা ফ্রেমের মাঝখানে স্পষ্ট করে রাখুন (JPG / PNG / RGBA সাপোর্টেড)
+                ১টি পাতা মাঝখানে স্পষ্ট রাখুন • গ্যালারি ছবি Swin-Tiny INT8 দিয়ে এবং লাইভ ক্যামেরা MobileNetV3 দিয়ে স্ক্যান হয়
               </p>
             </div>
             <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
             <input type="file" id="galleryInput" accept="image/*" class="hidden" />
-            <div class="camera-actions">
-              <button type="button" class="btn btn-primary" onclick="document.getElementById('cameraInput').click()">
-                <span>📷</span> <span id="btnCamTxt">ক্যামেরায় তুলুন</span>
+            <div class="camera-actions" style="grid-template-columns: repeat(3, 1fr);">
+              <button type="button" class="btn btn-primary btn-sm" onclick="startLiveCamera()">
+                <span>📹</span> <span id="btnLiveTxt">লাইভ ক্যামেরা</span>
               </button>
-              <button type="button" class="btn btn-outline" onclick="document.getElementById('galleryInput').click()">
-                <span>🖼️</span> <span id="btnGalTxt">গ্যালারি থেকে দিন</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('cameraInput').click()">
+                <span>📷</span> <span id="btnCamTxt">ছবি তুলুন</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('galleryInput').click()">
+                <span>🖼️</span> <span id="btnGalTxt">গ্যালারি</span>
               </button>
             </div>
           </div>
@@ -107,13 +118,9 @@
               ২. AI স্ক্রিনিং মোড বেছে নিন:
             </strong>
             <div class="mode-grid">
-              <button type="button" class="mode-btn active" data-mode="fast" onclick="selectMode('fast')">
-                <strong id="mFastTitle">⚡ দ্রুত স্ক্যান</strong>
-                <span id="mFastSub">MobileNetV3 FP32 • 13 MB • 28 ms</span>
-              </button>
-              <button type="button" class="mode-btn" data-mode="accurate" onclick="selectMode('accurate')">
-                <strong id="mAccTitle">🎯 নিখুঁত পরীক্ষা</strong>
-                <span id="mAccSub">Swin-Tiny INT8 • 98.65% acc</span>
+              <button type="button" class="mode-btn active" data-mode="accurate" onclick="selectMode('accurate')">
+                <strong id="mAccTitle">🎯 নিখুঁত পরীক্ষা (ডিফল্ট)</strong>
+                <span id="mAccSub">Swin-Tiny INT8 • 98.65% acc • Gallery</span>
               </button>
               <button type="button" class="mode-btn" data-mode="outdoor" onclick="selectMode('outdoor')">
                 <strong id="mOutTitle">☀️ খোলা বাগান</strong>
@@ -122,6 +129,10 @@
               <button type="button" class="mode-btn" data-mode="ensemble" onclick="selectMode('ensemble')">
                 <strong id="mEnsTitle">🏆 যৌথ সিদ্ধান্ত (Top-3)</strong>
                 <span id="mEnsSub">Swin + ConvNeXt + ResNet • 98.60%</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="fast" onclick="selectMode('fast')">
+                <strong id="mFastTitle">⚡ লাইভ প্রিভিউ মোড</strong>
+                <span id="mFastSub">MobileNetV3 FP32 • 13 MB • 28 ms</span>
               </button>
             </div>
           </div>
@@ -291,7 +302,7 @@
     <section id="labSection" class="hidden" style="margin-top: 22px;">
       <div class="card">
         <div class="card-title">
-          <h2 id="labMainTitle">🔬 Beyond-Q1 Scientific Audit, Multi-Model Lab & Paper Telemetry</h2>
+          <h2 id="labMainTitle">🔬 Scientific Audit, Multi-Model Lab &amp; Paper Telemetry</h2>
           <span class="badge rose">Springer CIS 40747 & DIU FYDP 2026</span>
         </div>
 
@@ -452,6 +463,6 @@
     Disclaimer: AI decision-support tool; confirm major pesticide treatments with local DAE / SAAO or dial <strong>16123</strong>.
   </footer>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

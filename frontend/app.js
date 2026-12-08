@@ -2,31 +2,35 @@
 
 let currentLang = "bn";
 let currentView = "farmer";
-let currentMode = "fast";
+let currentMode = "accurate"; // Default: Swin-Tiny INT8 (98.65%) for gallery/single-photo uploads; MobileNetV3-L for Live Camera Preview!
 let currentTau = 0.85;
 let currentBlob = null;
 let currentFilename = "leaf.jpg";
 let lastResult = null;
 let samplesCache = [];
+let liveStream = null;
+let liveTimer = null;
+let liveBusy = false;
 
 const UI_TEXT = {
   bn: {
     brandTitle: "গোলাপ-রক্ষক BD (RoseGuard)",
-    brandSub: "বাংলাদেশের গোলাপ চাষিদের জন্য ক্যালিব্রেটেড অন-ডিভাইস AI ডাক্তার",
+    brandSub: "বাংলাদেশের গোলাপ চাষিদের জন্য ক্যালিব্রেটেড ONNX AI স্ক্রিনিং",
     btnViewFarmer: "👨‍🌾 কৃষক মোড",
     btnViewLab: "🔬 গবেষক ল্যাব",
     heroHeadline: "সাভার, বিরুলিয়া ও যশোরের গোলাপ বাগানের জন্য — লিকেজ-অডিটেড ও সেফটি-গেটেড AI স্ক্রিনিং",
-    heroNote: "অন-ডিভাইস ONNX Runtime 1.32 • ৪ ফ্যামিলির ৭ মডেল থেকে বাছাইকৃত সেরা প্যারেটো মডেল • কড়া রোদের ঝলকানি গার্ডসহ",
+    heroNote: "ONNX Runtime 1.32 • গ্যালারি ছবির জন্য Swin-Tiny/ConvNeXt এবং লাইভ ক্যামেরা প্রিভিউয়ে MobileNetV3 • কড়া রোদের ঝলকানি গার্ডসহ",
     captureTitle: "১. গোলাপ পাতার ছবি দিন",
     shadeTipBadge: "☀️ হাতের ছায়ায় তুলুন",
     dropMainText: "পাতার ছবি তুলুন বা এখানে টেনে ছেড়ে দিন",
-    dropSubText: "একটি পাতা ফ্রেমের মাঝখানে স্পষ্ট করে রাখুন (JPG / PNG / RGBA সাপোর্টেড)",
-    btnCamTxt: "ক্যামেরায় তুলুন",
-    btnGalTxt: "গ্যালারি থেকে দিন",
+    dropSubText: "১টি পাতা মাঝখানে স্পষ্ট রাখুন • গ্যালারি ছবি Swin-Tiny INT8 দিয়ে এবং লাইভ ক্যামেরা MobileNetV3 দিয়ে স্ক্যান হয়",
+    btnLiveTxt: "লাইভ ক্যামেরা",
+    btnCamTxt: "ছবি তুলুন",
+    btnGalTxt: "গ্যালারি",
     demoLabel: "🧪 অথবা সাথে সাথে পরীক্ষা করুন (আসল ৭ ক্লাস + বিরুলিয়া বাগানের ছবি):",
     modeLabel: "২. AI স্ক্রিনিং মোড বেছে নিন:",
-    mFastTitle: "⚡ দ্রুত স্ক্যান",
-    mAccTitle: "🎯 নিখুঁত পরীক্ষা",
+    mFastTitle: "⚡ লাইভ প্রিভিউ মোড",
+    mAccTitle: "🎯 নিখুঁত পরীক্ষা (ডিফল্ট)",
     mOutTitle: "☀️ খোলা বাগান",
     mEnsTitle: "🏆 যৌথ সিদ্ধান্ত (Top-3)",
     tauLabel: "🛡️ সেফটি অ্যাবস্টেনশন গেট (τ থ্রেশহোল্ড)",
@@ -53,21 +57,22 @@ const UI_TEXT = {
   },
   en: {
     brandTitle: "RoseGuard BD",
-    brandSub: "Calibrated On-Device AI Rose Leaf Screening for Bangladesh",
+    brandSub: "Calibrated ONNX Research Prototype for Bangladesh Rose Nurseries",
     btnViewFarmer: "👨‍🌾 Farmer Mode",
     btnViewLab: "🔬 Researcher Lab",
     heroHeadline: "Built for Savar, Birulia & Jashore Nurseries — Leakage-Audited & Safety-Gated AI Screening",
-    heroNote: "Native ONNX Runtime 1.32 • Pareto-Optimal Models from 7-Architecture Benchmark • Midday Sun Glare Guard",
+    heroNote: "ONNX Runtime 1.32 • Swin-Tiny/ConvNeXt for Gallery Diagnosis & MobileNetV3 for Live Preview • Midday Sun Glare Guard",
     captureTitle: "1. Capture or Upload Rose Leaf",
     shadeTipBadge: "☀️ Shade leaf from direct sun",
     dropMainText: "Take a photo or drag & drop a leaf image here",
-    dropSubText: "Keep one leaf centered in focus (JPG / PNG / transparent RGBA supported)",
-    btnCamTxt: "Open Camera",
-    btnGalTxt: "Upload Photo",
+    dropSubText: "Keep 1 leaf centered • Gallery uploads use Swin-Tiny INT8; Live Camera Preview uses MobileNetV3 FP32",
+    btnLiveTxt: "Live Camera",
+    btnCamTxt: "Take Photo",
+    btnGalTxt: "Gallery",
     demoLabel: "🧪 Or test instantly with real leaves (7 classes + Birulia outdoor field photos):",
     modeLabel: "2. Select AI Inference Mode:",
-    mFastTitle: "⚡ Fast Preview",
-    mAccTitle: "🎯 High Accuracy",
+    mFastTitle: "⚡ Live Preview Mode",
+    mAccTitle: "🎯 High Accuracy (Default)",
     mOutTitle: "☀️ Outdoor Robust",
     mEnsTitle: "🏆 Top-3 Ensemble",
     tauLabel: "🛡️ Selective Abstention Safety Gate (τ)",
@@ -153,6 +158,7 @@ function onTauChange(val) {
 }
 
 function loadImageFile(fileObj, filename) {
+  stopLiveCamera();
   currentBlob = fileObj;
   currentFilename = filename || fileObj.name || "leaf.jpg";
   const url = URL.createObjectURL(fileObj);
@@ -162,7 +168,97 @@ function loadImageFile(fileObj, filename) {
   document.getElementById("dropHint").classList.add("hidden");
   document.getElementById("btnAnalyze").disabled = false;
   document.getElementById("quickXaiPanel").classList.add("hidden");
+  // Gallery / single-photo uploads automatically upgrade from Live Preview (fast) to High-Accuracy Swin-Tiny INT8!
+  if (currentMode === "fast") {
+    currentMode = "accurate";
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "accurate"));
+  }
   runDiagnosis();
+}
+
+/* Live Camera Preview Mode: Uses MobileNetV3-Large FP32 continuously, then locks frame for Swin-Tiny INT8 confirmation! */
+async function startLiveCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    document.getElementById("cameraInput").click();
+    return;
+  }
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false,
+    });
+    const vid = document.getElementById("liveVideo");
+    vid.srcObject = liveStream;
+    document.getElementById("liveCamWrap").classList.remove("hidden");
+    document.getElementById("previewBox").classList.remove("has-img");
+    document.getElementById("dropHint").classList.add("hidden");
+    // Switch indicator to MobileNetV3 Live Preview mode!
+    currentMode = "fast";
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "fast"));
+
+    liveTimer = setInterval(async () => {
+      if (liveBusy || !liveStream || vid.readyState < 2) return;
+      liveBusy = true;
+      try {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        const s = Math.min(vid.videoWidth, vid.videoHeight);
+        ctx.drawImage(vid, (vid.videoWidth - s) / 2, (vid.videoHeight - s) / 2, s, s, 0, 0, 256, 256);
+        const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+        const fd = new FormData();
+        fd.append("file", blob, "live_frame.jpg");
+        fd.append("mode", "fast"); // Strictly MobileNetV3-Large FP32 during live camera preview!
+        fd.append("tau", currentTau.toFixed(2));
+        const resp = await fetch("/api/predict", { method: "POST", body: fd });
+        if (resp.ok) {
+          const data = await resp.json();
+          const pill = document.getElementById("liveStatusPill");
+          if (data.ood_gate && data.ood_gate.ood_rejected) {
+            pill.className = "badge danger";
+            pill.textContent = currentLang === "bn" ? "🚫 পাতা শনাক্ত হয়নি — গোলাপ পাতার দিকে ধরুন" : "🚫 No rose leaf detected — aim at a leaf";
+          } else if (data.safety_gate.abstain) {
+            pill.className = "badge amber";
+            pill.textContent = currentLang === "bn"
+              ? `⚡ MobileNetV3 প্রিভিউ: অনিশ্চিত (${data.inference.calibrated_confidence}%) — স্থির ও ছায়ায় ধরুন`
+              : `⚡ MobileNetV3 Preview: Uncertain (${data.inference.calibrated_confidence}%) — hold steady in shade`;
+          } else {
+            pill.className = "badge safe";
+            pill.textContent = `⚡ MobileNetV3 প্রিভিউ: ${currentLang === "bn" ? data.advisory.name_bn : data.advisory.name_en} (${data.inference.calibrated_confidence}%) • ${data.inference.latency_ms} ms`;
+          }
+        }
+      } catch (_) {}
+      liveBusy = false;
+    }, 1400);
+  } catch (err) {
+    document.getElementById("cameraInput").click();
+  }
+}
+
+async function captureLiveForDeepConfirm() {
+  const vid = document.getElementById("liveVideo");
+  if (!liveStream || vid.readyState < 2) return;
+  const c = document.createElement("canvas");
+  c.width = vid.videoWidth || 640;
+  c.height = vid.videoHeight || 480;
+  c.getContext("2d").drawImage(vid, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.92));
+  stopLiveCamera();
+  // Automatically switch to High-Accuracy Swin-Tiny INT8 for final confirmation!
+  currentMode = "accurate";
+  document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "accurate"));
+  loadImageFile(blob, "live_capture.jpg");
+}
+
+function stopLiveCamera() {
+  if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+  if (liveStream) {
+    liveStream.getTracks().forEach((t) => t.stop());
+    liveStream = null;
+  }
+  const wrap = document.getElementById("liveCamWrap");
+  if (wrap) wrap.classList.add("hidden");
 }
 
 async function selectSample(sample) {
