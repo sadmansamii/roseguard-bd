@@ -179,7 +179,9 @@ async def compare_all(
     rows = [fast_res] + ens_res["members"] + [{k: v for k, v in ens_res.items() if k != "members"}]
 
     for r in rows:
-        r["abstain"] = (r["calibrated_confidence"] / 100.0) < tau_clamped
+        ood_r = evaluate_ood_leaf_gate(quality, r)
+        r["ood_rejected"] = ood_r["ood_rejected"]
+        r["abstain"] = ood_r["ood_rejected"] or ((r["calibrated_confidence"] / 100.0) < tau_clamped)
 
     preds = [r["prediction"] for r in rows[:4]]
     consensus_label = max(set(preds), key=preds.count)

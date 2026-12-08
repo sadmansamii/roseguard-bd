@@ -1,379 +1,335 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F4C3A" />
-  <title>RoseGuard BD — গোলাপ-রক্ষক AI | Calibrated ONNX Rose Leaf Screening</title>
+  <meta name="theme-color" content="#ffffff" />
+  <title>RoseGuard BD — Rose Leaf Disease Screening</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=10" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
 </head>
 <body>
+  <!-- Minimalist Top Navigation -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">🌹</div>
-        <div>
-          <h1 id="brandTitle">গোলাপ-রক্ষক BD (RoseGuard)</h1>
-          <p id="brandSub">বাংলাদেশের গোলাপ চাষিদের জন্য ক্যালিব্রেটেড ONNX AI স্ক্রিনিং</p>
-        </div>
-      </div>
+      <a class="brand" href="/" aria-label="RoseGuard BD Home">
+        <span class="brand-mark" aria-hidden="true">🌹</span>
+        <span id="brandTitle" class="brand-name">RoseGuard BD</span>
+      </a>
 
       <div class="top-controls">
-        <div class="pill-switch" role="tablist" aria-label="View Mode">
-          <button id="btnViewFarmer" class="active" onclick="setView('farmer')">👨‍🌾 কৃষক মোড</button>
-          <button id="btnViewLab" onclick="setView('lab')">🔬 গবেষক ল্যাব</button>
+        <div class="seg-control" role="tablist" aria-label="View Mode">
+          <button id="btnViewFarmer" class="active" onclick="setView('farmer')">Scan</button>
+          <button id="btnViewLab" onclick="setView('lab')">Lab</button>
         </div>
 
-        <div class="pill-switch" role="tablist" aria-label="Language">
-          <button id="btnLangBn" class="active" onclick="setLang('bn')">বাংলা</button>
-          <button id="btnLangEn" onclick="setLang('en')">EN</button>
+        <div class="seg-control" role="tablist" aria-label="Language">
+          <button id="btnLangEn" class="active" onclick="setLang('en')">EN</button>
+          <button id="btnLangBn" onclick="setLang('bn')">বাংলা</button>
         </div>
 
-        <a class="hotline-chip" href="tel:16123" title="Bangladesh Krishi Call Center">📞 ১৬১২৩</a>
+        <a
+          id="btnApkDownload"
+          class="apk-btn"
+          href="https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk"
+          target="_blank"
+          rel="noopener"
+          title="Download 100% Offline Android APK (v1.1)"
+        >📱 Android APK</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Top Credibility Strip -->
-    <section class="hero-strip">
+    <!-- Clean Minimal Page Intro (No Heavy Card) -->
+    <div class="page-intro">
       <div>
-        <strong id="heroHeadline" style="color: var(--emerald-dark); font-size: 0.96rem;">
-          সাভার, বিরুলিয়া ও যশোরের গোলাপ বাগানের জন্য — লিকেজ-অডিটেড ও সেফটি-গেটেড AI স্ক্রিনিং
-        </strong>
-        <div id="heroNote" style="font-size: 0.8rem; color: var(--muted);">
-          ONNX Runtime 1.32 • গ্যালারি ছবির জন্য Top-3 Ensemble (ডিফল্ট) এবং লাইভ ক্যামেরা প্রিভিউয়ে MobileNetV3 • কড়া রোদের ঝলকানি গার্ডসহ
-        </div>
+        <h1 id="pageTitle">Rose Leaf Disease Screening</h1>
+        <p id="pageSub">Calibrated Top-3 ONNX Ensemble · Best with one clear leaf in frame</p>
       </div>
-      <div class="hero-badges">
-        <a
-          id="btnApkDownload"
-          class="apk-download-btn"
-          href="https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk"
-          target="_blank"
-          rel="noopener"
-          title="100% Offline Native Android APK (Top-3 Calibrated ONNX Ensemble, Airplane-Mode Ready)"
-        >📱 অফলাইন Android APK ডাউনলোড (v1.1)</a>
-        <span class="badge safe" id="ortStatusBadge">● ONNX Engine Ready</span>
-        <span class="badge">98.33% Internal • 98.60% Top-3</span>
-        <span class="badge rose">FH% 1.99% @ τ=0.95</span>
-      </div>
-    </section>
+      <span class="status-dot" id="ortStatusBadge">● ONNX Ready</span>
+    </div>
 
     <!-- ================================================================ -->
-    <!-- SHARED TOP WORKSPACE: CAMERA/UPLOAD + LIVE DIAGNOSIS             -->
+    <!-- MAIN 2-COLUMN WORKSPACE: CLEAN UPLOAD + CLEAN RESULT             -->
     <!-- ================================================================ -->
     <section class="grid-2">
-      <!-- LEFT COLUMN: Capture / Upload / Model Selection -->
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <h2 id="captureTitle">১. গোলাপ পাতার ছবি দিন</h2>
-            <span class="badge amber" id="shadeTipBadge">☀️ হাতের ছায়ায় তুলুন</span>
-          </div>
-
-          <div id="dropzone" class="dropzone">
-            <div id="liveCamWrap" class="hidden" style="margin-bottom: 12px;">
-              <video id="liveVideo" autoplay playsinline muted style="width:100%; max-height:270px; border-radius:12px; background:#09140f; object-fit:cover;"></video>
-              <div id="liveStatusPill" class="badge" style="margin: 8px auto 6px;">⚡ MobileNetV3 লাইভ প্রিভিউ চলছে...</div>
-              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-                <button type="button" class="btn btn-rose btn-sm" onclick="captureLiveForDeepConfirm()">🏆 ছবি লক করুন (Top-3 Ensemble পরীক্ষা)</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="stopLiveCamera()">✖ বন্ধ করুন</button>
-              </div>
-            </div>
-            <div id="previewBox" class="preview-box">
-              <img id="previewImg" alt="Uploaded rose leaf preview" />
-            </div>
-
-            <!-- Interactive Leaf / Lesion Spot Cropper (Touch + Mouse) -->
-            <div id="cropperWrap" class="cropper-wrap hidden">
-              <div class="cropper-hint" id="cropHintTxt">✂️ বক্সটি টেনে পাতা বা রোগের দাগের ওপর বসান এবং সাইজ ছোট-বড় করুন</div>
-              <div class="cropper-stage">
-                <canvas id="cropCanvas"></canvas>
-              </div>
-              <div class="cropper-slider-row">
-                <span id="cropSizeLbl">🔍 ক্রপ সাইজ:</span>
-                <input type="range" id="cropSizeSlider" min="25" max="100" value="65" oninput="onCropSizeSlide(this.value)" />
-                <strong id="cropSizeVal">65%</strong>
-              </div>
-              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
-                <button type="button" class="btn btn-rose btn-sm" onclick="applyCropAndAnalyze()" id="btnApplyCrop">✅ ক্রপ ও পরীক্ষা করুন</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="cancelCropper()" id="btnCancelCrop">✖ বাতিল</button>
-              </div>
-            </div>
-
-            <!-- Quick Crop / Reset Bar (appears whenever an image is loaded) -->
-            <div id="cropActionBar" class="crop-action-bar hidden">
-              <button type="button" class="btn btn-outline btn-sm" onclick="openCropper()" id="btnOpenCrop">
-                ✂️ পাতা / দাগ ক্রপ করুন
-              </button>
-              <button type="button" class="btn btn-outline btn-sm hidden" onclick="resetOriginalCrop()" id="btnResetCrop">
-                ↩️ আসল ছবি
-              </button>
-            </div>
-            <div id="dropHint">
-              <div style="font-size: 2rem; margin-bottom: 4px;">📸🌿</div>
-              <strong id="dropMainText">পাতার ছবি তুলুন বা এখানে টেনে ছেড়ে দিন</strong>
-              <p id="dropSubText" style="font-size: 0.8rem; color: var(--muted); margin-top: 3px;">
-                ১টি পাতা মাঝখানে স্পষ্ট রাখুন • গ্যালারি ছবি Top-3 Ensemble দিয়ে এবং লাইভ ক্যামেরা MobileNetV3 দিয়ে স্ক্যান হয়
-              </p>
-            </div>
-            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
-            <input type="file" id="galleryInput" accept="image/*" class="hidden" />
-            <div class="camera-actions">
-              <button type="button" class="btn btn-primary btn-cam-main" onclick="document.getElementById('cameraInput').click()">
-                <span>📷</span> <span id="btnCamTxt">ছবি তুলুন</span>
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="startLiveCamera()">
-                <span>📹</span> <span id="btnLiveTxt">লাইভ ক্যামেরা</span>
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('galleryInput').click()">
-                <span>🖼️</span> <span id="btnGalTxt">গ্যালারি</span>
-              </button>
+      <!-- LEFT: Upload, Crop, Sample, Collapsible Settings -->
+      <div class="card">
+        <div id="dropzone" class="dropzone">
+          <!-- Live Camera Container -->
+          <div id="liveCamWrap" class="hidden" style="margin-bottom: 12px;">
+            <video id="liveVideo" autoplay playsinline muted class="live-video"></video>
+            <div id="liveStatusPill" class="pill pill-neutral" style="margin: 8px auto;">⚡ Live preview (MobileNetV3)...</div>
+            <div class="btn-row-center">
+              <button type="button" class="btn btn-primary btn-sm" onclick="captureLiveForDeepConfirm()" id="btnLockLive">Capture &amp; Analyze</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="stopLiveCamera()" id="btnStopLive">Close</button>
             </div>
           </div>
 
-          <!-- Quick Demo Sample Leaves -->
-          <div style="margin-top: 14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-              <strong id="demoLabel" style="font-size: 0.82rem; color: var(--emerald-dark);">
-                🧪 অথবা সাথে সাথে পরীক্ষা করুন (আসল ৭ ক্লাস + বিরুলিয়া বাগানের ছবি):
-              </strong>
-            </div>
-            <div id="samplesStrip" class="samples-strip"></div>
+          <!-- Uploaded Preview -->
+          <div id="previewBox" class="preview-box">
+            <img id="previewImg" alt="Rose leaf preview" />
           </div>
 
-          <!-- Model Mode Picker -->
-          <div style="margin-top: 12px;">
-            <strong id="modeLabel" style="font-size: 0.84rem; color: var(--emerald-dark);">
-              ২. AI স্ক্রিনিং মোড বেছে নিন:
-            </strong>
+          <!-- Interactive Touch + Mouse Cropper -->
+          <div id="cropperWrap" class="cropper-wrap hidden">
+            <div class="cropper-hint" id="cropHintTxt">Drag box onto a single leaf or spot</div>
+            <div class="cropper-stage">
+              <canvas id="cropCanvas"></canvas>
+            </div>
+            <div class="cropper-slider-row">
+              <span id="cropSizeLbl">Size</span>
+              <input type="range" id="cropSizeSlider" min="25" max="100" value="65" oninput="onCropSizeSlide(this.value)" />
+              <strong id="cropSizeVal">65%</strong>
+            </div>
+            <div class="btn-row-center" style="margin-top: 8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="applyCropAndAnalyze()" id="btnApplyCrop">Apply Crop</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="cancelCropper()" id="btnCancelCrop">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Crop / Reset Quick Bar -->
+          <div id="cropActionBar" class="crop-action-bar hidden">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openCropper()" id="btnOpenCrop">✂️ Crop Leaf</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" onclick="resetOriginalCrop()" id="btnResetCrop">↩️ Original</button>
+          </div>
+
+          <!-- Empty Drop Hint -->
+          <div id="dropHint" class="drop-hint">
+            <div class="drop-icon" aria-hidden="true">🌿</div>
+            <strong id="dropMainText">Upload or capture a rose leaf</strong>
+            <p id="dropSubText">Drop an image here or use the buttons below</p>
+          </div>
+
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+          <input type="file" id="galleryInput" accept="image/*" class="hidden" />
+
+          <div class="upload-actions">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('cameraInput').click()">
+              <span id="btnCamTxt">📷 Take Photo</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('galleryInput').click()">
+              <span id="btnGalTxt">🖼️ Gallery</span>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="startLiveCamera()" title="Live Camera Preview">
+              <span id="btnLiveTxt">📹 Live</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Sample Strip -->
+        <div class="samples-section">
+          <div class="section-label" id="demoLabel">Try a sample</div>
+          <div id="samplesStrip" class="samples-strip"></div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button id="btnAnalyze" class="btn btn-primary btn-full" onclick="runDiagnosis()" disabled>
+          <span id="btnAnalyzeTxt">Diagnose Leaf</span>
+        </button>
+
+        <!-- Clean Collapsible Advanced Settings (Model & Tau tucked neatly!) -->
+        <details class="clean-details" id="settingsDetails">
+          <summary id="settingsSummary">⚙️ Model &amp; Threshold · Top-3 Ensemble · τ = 0.75</summary>
+          <div class="details-body">
             <div class="mode-grid">
               <button type="button" class="mode-btn active" data-mode="ensemble" onclick="selectMode('ensemble')">
-                <strong id="mEnsTitle">🏆 যৌথ সিদ্ধান্ত (Top-3 ডিফল্ট)</strong>
-                <span id="mEnsSub">Swin + ConvNeXt + ResNet • 98.60%</span>
+                <strong id="mEnsTitle">🏆 Top-3 Ensemble</strong>
+                <span>Default · 98.60%</span>
               </button>
               <button type="button" class="mode-btn" data-mode="accurate" onclick="selectMode('accurate')">
-                <strong id="mAccTitle">🎯 নিখুঁত একক মডেল</strong>
-                <span id="mAccSub">Swin-Tiny INT8 • 98.65% acc</span>
+                <strong id="mAccTitle">🎯 Swin-Tiny</strong>
+                <span>INT8 · 98.65%</span>
               </button>
               <button type="button" class="mode-btn" data-mode="outdoor" onclick="selectMode('outdoor')">
-                <strong id="mOutTitle">☀️ খোলা বাগান</strong>
-                <span id="mOutSub">ConvNeXt-Tiny INT8 • 89.5% adapt</span>
+                <strong id="mOutTitle">☀️ ConvNeXt</strong>
+                <span>Outdoor · 89.5%</span>
               </button>
               <button type="button" class="mode-btn" data-mode="fast" onclick="selectMode('fast')">
-                <strong id="mFastTitle">⚡ লাইভ প্রিভিউ মোড</strong>
-                <span id="mFastSub">MobileNetV3 FP32 • 13 MB • 28 ms</span>
+                <strong id="mFastTitle">⚡ MobileNetV3</strong>
+                <span>Fast · 28 ms</span>
               </button>
             </div>
-          </div>
 
-          <!-- Safety Gate Slider (subtle in Farmer Mode, prominent in Lab) -->
-          <div style="background: var(--surface-soft); padding: 10px 12px; border-radius: 11px; margin-bottom: 12px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
-              <span id="tauLabel">🛡️ সেফটি অ্যাবস্টেনশন গেট (τ থ্রেশহোল্ড)</span>
-              <span id="tauVal" style="color: var(--rose);">0.75 (75%)</span>
-            </div>
-            <input type="range" id="tauSlider" min="0.00" max="0.98" step="0.01" value="0.75" oninput="onTauChange(this.value)" />
-            <div style="display:flex; justify-content:space-between; font-size:0.71rem; color: var(--muted);">
-              <span>0.00 (Always guess)</span>
-              <span>0.75 (Balanced • 99.2% sel.)</span>
-              <span>0.95 (FH% &lt; 2% Strict)</span>
+            <div class="tau-box">
+              <div class="tau-head">
+                <span id="tauLabel">Safety Gate (τ)</span>
+                <strong id="tauVal">0.75 (75%)</strong>
+              </div>
+              <input type="range" id="tauSlider" min="0.00" max="0.98" step="0.01" value="0.75" oninput="onTauChange(this.value)" />
             </div>
           </div>
-
-          <button id="btnAnalyze" class="btn btn-rose" style="width: 100%; font-size: 1rem; padding: 13px;" onclick="runDiagnosis()" disabled>
-            <span id="btnAnalyzeTxt">🔍 পাতা পরীক্ষা করুন</span>
-          </button>
-        </div>
-
-        <!-- Farmer Nursery Diary (visible in Farmer mode) -->
-        <div id="farmerDiaryCard" class="card">
-          <div class="card-title">
-            <h2 id="diaryTitle">📓 আমার গোলাপ বাগানের ডায়েরি (অফলাইন)</h2>
-            <button class="btn btn-outline btn-sm" onclick="clearDiary()" id="btnClearDiary">মুছুন</button>
-          </div>
-          <div id="outbreakAlert" class="alert-box alert-danger hidden"></div>
-          <div id="diaryList" style="font-size: 0.84rem; color: var(--muted);">
-            এখনো কোনো স্ক্যান সংরক্ষণ করা হয়নি। রোগ শনাক্ত করার পর “ডায়েরিতে সেভ করুন” চাপুন।
-          </div>
-        </div>
+        </details>
       </div>
 
-      <!-- RIGHT COLUMN: Field Quality + Diagnosis + Advisory + Quick XAI -->
-      <div>
-        <!-- Empty Placeholder -->
-        <div id="emptyResultCard" class="card" style="text-align: center; padding: 44px 20px;">
-          <div style="font-size: 3rem; margin-bottom: 10px;">🌹🩺</div>
-          <h2 id="emptyTitle" style="color: var(--emerald-dark); margin-bottom: 6px;">রোগ পরীক্ষার ফলাফল এখানে দেখাবে</h2>
-          <p id="emptyDesc" style="font-size: 0.88rem; color: var(--muted); max-width: 440px; margin: 0 auto 14px;">
-            বাম দিক থেকে আপনার বাগানের গোলাপ পাতার ছবি তুলুন অথবা নিচের যেকোনো আসল ডেমো পাতায় ট্যাপ করে সাথে সাথে পরীক্ষা দেখুন।
-          </p>
-          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-            <span class="badge">🔊 বাংলা ভয়েস গাইড</span>
-            <span class="badge amber">☀️ রোদের ঝলকানি চেক</span>
-            <span class="badge rose">🛡️ ভুল 'সুস্থ' ঠেকাতে সেফটি গেট</span>
-            <span class="badge safe">🔬 লাইভ XAI রোগের জায়গা</span>
-          </div>
+      <!-- RIGHT: Minimalist High-Signal Result Card -->
+      <div class="card result-card-wrap">
+        <!-- Empty State -->
+        <div id="emptyResultCard" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">🌹</div>
+          <h2 id="emptyTitle">Ready to analyze</h2>
+          <p id="emptyDesc">Upload a rose leaf photo or tap a sample to view diagnosis and care steps.</p>
         </div>
 
-        <!-- Live Result Card -->
-        <div id="resultCard" class="card hidden">
-          <!-- Field Quality Guard -->
-          <div style="margin-bottom: 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong id="qualTitle" style="font-size: 0.84rem; color: var(--emerald-dark);">
-                ☀️ মাঠের ছবির মান ও রোদ পরীক্ষা (Field Quality Guard)
-              </strong>
-              <span id="sceneBadge" class="badge"></span>
-            </div>
-            <div class="quality-grid">
-              <div class="q-metric"><small id="qGlareLbl">রোদের ঝলকানি</small><strong id="qGlareVal">-</strong></div>
-              <div class="q-metric"><small id="qBlurLbl">ফোকাস / শার্পনেস</small><strong id="qBlurVal">-</strong></div>
-              <div class="q-metric"><small id="qLeafLbl">সবুজ পাতা</small><strong id="qLeafVal">-</strong></div>
-              <div class="q-metric"><small id="qSpeedLbl">AI সময়</small><strong id="qSpeedVal">-</strong></div>
-            </div>
-            <div id="qualityWarnings"></div>
-          </div>
+        <!-- Diagnosis State -->
+        <div id="resultCard" class="hidden">
+          <!-- Glare / Blur Warning (ONLY visible when an actual warning triggers) -->
+          <div id="qualityWarnings"></div>
 
-          <!-- Safety Gate & Main Prediction Hero -->
+          <!-- Main Result Summary -->
           <div id="resultHero" class="result-hero">
-            <div class="result-top">
-              <div>
-                <div id="safetyPill" class="badge" style="margin-bottom: 6px;"></div>
-                <div id="predDiseaseName" class="result-disease"></div>
-                <div id="predPathogen" class="result-sub"></div>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" onclick="speakBangla()" id="btnVoice">🔊 বাংলায় শুনুন</button>
-                <button class="btn btn-outline btn-sm" onclick="loadLiveXAI()" id="btnQuickXAI">🔬 কোথায় রোগ দেখল?</button>
-              </div>
+            <div class="result-meta-top">
+              <span id="safetyPill" class="pill"></span>
+              <span id="resultQuickMeta" class="quick-meta"></span>
             </div>
 
-            <div class="conf-bar-wrap">
-              <div class="conf-bar-head">
-                <span id="confLabel">ক্যালিব্রেটেড নিশ্চয়তা (T* Scaled)</span>
-                <span id="confValue">-</span>
+            <h2 id="predDiseaseName" class="result-disease"></h2>
+            <p id="predPathogen" class="result-sub"></p>
+
+            <div class="conf-wrap">
+              <div class="conf-head">
+                <span id="confLabel">Calibrated Confidence</span>
+                <strong id="confValue">-</strong>
               </div>
               <div class="bar-track">
-                <div id="confBarFill" class="bar-fill" style="width: 0%; background: var(--emerald);"></div>
+                <div id="confBarFill" class="bar-fill" style="width: 0%;"></div>
               </div>
-              <div id="confMetaRow" style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-top:4px; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+
+            <div class="result-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadLiveXAI()" id="btnQuickXAI">🔬 Lesion XAI</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="speakBangla()" id="btnVoice">🔊 Voice (বাংলা)</button>
             </div>
           </div>
 
-          <!-- Abstention / Glare Caution Callout -->
-          <div id="abstainBox" class="alert-box alert-warn hidden"></div>
+          <!-- Contextual Alert (Abstain / OOD / Glare / Viral) -->
+          <div id="abstainBox" class="callout callout-warn hidden"></div>
+          <div id="viralBox" class="callout callout-danger hidden"></div>
 
-          <!-- Viral No-Spray Special Callout (Rose Mosaic) -->
-          <div id="viralBox" class="alert-box alert-danger hidden"></div>
-
-          <!-- Inline Quick XAI Preview (appears when clicked!) -->
-          <div id="quickXaiPanel" class="hidden" style="background: var(--surface-soft); border-radius: 12px; padding: 12px; margin-bottom: 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <strong id="quickXaiTitle" style="font-size:0.86rem; color: var(--emerald-dark);">🔬 AI পাতার কোন জায়গায় রোগ দেখেছে (Live XAI)</strong>
-              <span id="quickXaiMeta" class="badge"></span>
+          <!-- Inline Live XAI Heatmap (only opens when clicked) -->
+          <div id="quickXaiPanel" class="xai-panel hidden">
+            <div class="xai-head">
+              <strong id="quickXaiTitle">Lesion Attention (XAI)</strong>
+              <span id="quickXaiMeta" class="quick-meta"></span>
             </div>
             <div class="xai-split">
               <div class="xai-canvas-wrap">
                 <img id="xaiBaseImg" alt="Leaf" />
-                <img id="xaiOverlayImg" alt="Saliency overlay" style="opacity: 0.9;" />
+                <img id="xaiOverlayImg" alt="Saliency heatmap" style="opacity: 0.88;" />
               </div>
-              <div>
-                <p id="xaiExplainText" style="font-size:0.82rem; color:var(--text); margin-bottom:8px;"></p>
-                <div style="font-size:0.78rem; margin-bottom:6px;">
-                  <strong id="xaiOpacityLbl">হিটম্যাপ স্বচ্ছতা (Opacity):</strong>
-                  <input type="range" min="0" max="100" value="90" oninput="document.getElementById('xaiOverlayImg').style.opacity = this.value/100" />
+              <div class="xai-info">
+                <p id="xaiExplainText"></p>
+                <div class="xai-opacity-row">
+                  <span id="xaiOpacityLbl">Opacity</span>
+                  <input type="range" min="0" max="100" value="88" oninput="document.getElementById('xaiOverlayImg').style.opacity = this.value/100" />
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
-                  <div class="q-metric" style="background:#fff;"><small>Top-20% Del Drop</small><strong id="xaiDelDrop">-</strong></div>
-                  <div class="q-metric" style="background:#fff;"><small>Border 10% E</small><strong id="xaiBorderE">-</strong></div>
-                  <div class="q-metric" style="background:#fff;"><small>Top-Left (0,0) E</small><strong id="xaiCornerE">-</strong></div>
+                <div class="xai-stats">
+                  <div><small>Del Drop</small><strong id="xaiDelDrop">-</strong></div>
+                  <div><small>Border E</small><strong id="xaiBorderE">-</strong></div>
+                  <div><small>Corner E</small><strong id="xaiCornerE">-</strong></div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Actionable Bangladeshi Farmer Care Guide -->
-          <div id="advisorySection">
-            <h3 id="stepsTitle" style="font-size: 0.94rem; color: var(--emerald-dark); margin-bottom: 4px;">
-              ✅ এখনই করণীয় (বিনা খরচে প্রাথমিক ব্যবস্থা)
-            </h3>
-            <p id="spreadRiskText" style="font-size: 0.82rem; color: var(--rose); font-weight: 700; margin-bottom: 6px;"></p>
-            <ul id="careStepsList" class="care-list"></ul>
-
-            <div style="background: #f0f7f4; border-left: 4px solid var(--emerald); padding: 10px 12px; border-radius: 8px; margin-bottom: 10px;">
-              <strong id="daeTitle" style="font-size: 0.84rem; color: var(--emerald-dark); display:block;">🏛️ DAE / কৃষি অফিস অনুমোদিত পরামর্শ:</strong>
-              <p id="daeGuidanceText" style="font-size: 0.83rem; margin-top: 3px;"></p>
-              <p id="chemWarnText" style="font-size: 0.78rem; color: var(--amber); font-weight: 700; margin-top: 4px;"></p>
+          <!-- Concise Care Steps (Max 3 clean scannable steps) -->
+          <div id="advisorySection" class="advisory-section">
+            <div class="advisory-head">
+              <h3 id="stepsTitle">Recommended Actions</h3>
+              <span id="spreadRiskText" class="risk-tag"></span>
             </div>
+            <ol id="careStepsList" class="care-list"></ol>
 
-            <!-- Save to Diary + Call 16123 -->
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top: 10px;">
-              <input type="text" id="plotNameInput" placeholder="বেড/বাগানের নাম (যেমন: বিরুলিয়া বেড-১)" style="flex: 1 1 180px;" />
-              <button class="btn btn-primary btn-sm" onclick="saveToDiary()" id="btnSaveDiary">📓 ডায়েরিতে সেভ করুন</button>
-              <a class="btn btn-rose btn-sm" href="tel:16123" id="btnCallDae">📞 কৃষি কল সেন্টার (১৬১২৩)</a>
+            <div class="dae-strip">
+              <span id="daeShortLine">🏛️ Need help? DAE Hotline <a href="tel:16123"><strong>16123</strong></a></span>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="quickSaveDiary()" id="btnSaveDiary">📓 Save</button>
             </div>
           </div>
 
-          <!-- Compact 7-Class Probability Breakdown -->
-          <details style="margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px;">
-            <summary id="probSummary" style="cursor:pointer; font-size:0.84rem; font-weight:700; color:var(--emerald-dark);">
-              📊 ৭টি ক্লাসের সম্পূর্ণ ক্যালিব্রেটেড প্রোবাবিলিটি দেখুন
-            </summary>
-            <div id="probBarsContainer" style="margin-top: 10px;"></div>
+          <!-- Collapsible Secondary Details -->
+          <details class="clean-details">
+            <summary id="probSummary">📊 Class Probabilities (7 classes)</summary>
+            <div id="probBarsContainer" class="details-body"></div>
+          </details>
+
+          <details class="clean-details">
+            <summary id="qualSummary">☀️ Image Quality &amp; Calibration Metrics</summary>
+            <div class="details-body">
+              <div class="metrics-grid">
+                <div class="metric-item"><small id="qGlareLbl">Glare</small><strong id="qGlareVal">-</strong></div>
+                <div class="metric-item"><small id="qBlurLbl">Sharpness</small><strong id="qBlurVal">-</strong></div>
+                <div class="metric-item"><small id="qLeafLbl">Leaf Area</small><strong id="qLeafVal">-</strong></div>
+                <div class="metric-item"><small id="qSpeedLbl">Latency</small><strong id="qSpeedVal">-</strong></div>
+              </div>
+              <div id="confMetaRow" class="meta-footnote"></div>
+              <p id="daeGuidanceText" class="dae-detail-text"></p>
+            </div>
           </details>
         </div>
       </div>
     </section>
 
+    <!-- Quiet Collapsible Field Log (Out of sight unless opened!) -->
+    <details class="card log-details" id="farmerDiaryCard">
+      <summary class="log-summary">
+        <span id="diaryTitle">📓 Field Scan Log</span>
+        <span id="diaryCountPill" class="pill pill-neutral">0</span>
+      </summary>
+      <div class="log-body">
+        <div id="outbreakAlert" class="callout callout-danger hidden"></div>
+        <div class="log-controls">
+          <input type="text" id="plotNameInput" placeholder="Plot / bed name (e.g. Birulia Bed-1)" />
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearDiary()" id="btnClearDiary">Clear</button>
+        </div>
+        <div id="diaryList" class="diary-list">No scans saved yet.</div>
+      </div>
+    </details>
+
     <!-- ================================================================ -->
-    <!-- BEYOND-Q1 RESEARCHER & EXAMINER SCIENTIFIC LAB (TOGGLED MODE)    -->
+    <!-- RESEARCHER LAB (ONLY VISIBLE WHEN "Lab" TAB SELECTED)            -->
     <!-- ================================================================ -->
-    <section id="labSection" class="hidden" style="margin-top: 22px;">
+    <section id="labSection" class="hidden" style="margin-top: 20px;">
       <div class="card">
-        <div class="card-title">
-          <h2 id="labMainTitle">🔬 Scientific Audit, Multi-Model Lab &amp; Paper Telemetry</h2>
-          <span class="badge rose">Springer CIS 40747 & DIU FYDP 2026</span>
+        <div class="lab-header">
+          <h2 id="labMainTitle">🔬 Researcher Lab &amp; Benchmarks</h2>
+          <span class="pill pill-neutral">DIU CSE FYDP 2026</span>
         </div>
 
         <div class="lab-tabs">
-          <button class="lab-tab active" data-tab="compare" onclick="setLabTab('compare')">⚖️ 4-Model + Ensemble Live Compare</button>
-          <button class="lab-tab" data-tab="adapt" onclick="setLabTab('adapt')">🔄 Cross-Site Adaptation Collector (5/10/20%)</button>
-          <button class="lab-tab" data-tab="paper" onclick="setLabTab('paper')">📊 Verified Paper Benchmarks & Realme 10</button>
-          <button class="lab-tab" data-tab="stamps" onclick="setLabTab('stamps')">🔐 Embedded ONNX Binary Stamps</button>
+          <button class="lab-tab active" data-tab="compare" onclick="setLabTab('compare')">Live Compare</button>
+          <button class="lab-tab" data-tab="adapt" onclick="setLabTab('adapt')">Site Adaptation</button>
+          <button class="lab-tab" data-tab="paper" onclick="setLabTab('paper')">Paper Benchmarks</button>
+          <button class="lab-tab" data-tab="stamps" onclick="setLabTab('stamps')">ONNX Stamps</button>
         </div>
 
         <!-- TAB 1: Multi-Model Comparator -->
         <div id="tab-compare">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <p style="font-size: 0.85rem; color: var(--muted);">
-              Run <strong>MobileNetV3-Large FP32</strong>, <strong>Swin-Tiny INT8</strong>, <strong>ConvNeXt-Tiny INT8</strong>, <strong>ResNet-50 INT8</strong>, and our <strong>Calibrated Top-3 Soft-Voting Ensemble</strong> simultaneously on the current leaf.
-            </p>
-            <button class="btn btn-primary btn-sm" onclick="runCompareAll()" id="btnCompareAll">⚡ Run All 5 Live on Current Leaf</button>
+          <div class="lab-toolbar">
+            <p>Compare deployed ONNX models and the Calibrated Top-3 Ensemble on the current leaf.</p>
+            <button class="btn btn-primary btn-sm" onclick="runCompareAll()" id="btnCompareAll">Run All Models</button>
           </div>
-          <div id="compareConsensus" class="alert-box alert-safe hidden"></div>
+          <div id="compareConsensus" class="callout hidden"></div>
           <div class="table-scroll">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Model / Architecture</th>
+                  <th>Model</th>
                   <th>Family</th>
                   <th>Size</th>
-                  <th>Live CPU</th>
+                  <th>CPU</th>
                   <th>Realme 10</th>
                   <th>Prediction</th>
-                  <th>Raw Conf</th>
-                  <th>Calibrated (T*)</th>
+                  <th>Raw</th>
+                  <th>Calibrated</th>
                   <th>Gate (τ)</th>
                 </tr>
               </thead>
               <tbody id="compareTableBody">
-                <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:18px;">Select or upload any leaf above, then click "Run All 5 Live".</td></tr>
+                <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Select or upload a leaf above, then click "Run All Models".</td></tr>
               </tbody>
             </table>
           </div>
@@ -381,16 +337,12 @@
 
         <!-- TAB 2: Cross-Site Adaptation Collector -->
         <div id="tab-adapt" class="hidden">
-          <div class="alert-box alert-warn" style="margin-bottom: 12px;">
-            <strong>Operationalizing Our Paper's Key Discovery:</strong> Frozen studio models drop to 56%–71% outdoors, and tiny <strong>5% (155-leaf)</strong> adaptation spikes False-Healthy error! Collect verified nursery photos below (protected by <strong>SHA-256 deduplication</strong>) toward our proven <strong>20% (629-leaf) + 420-image replay buffer</strong> milestone, then export as a training-ready ZIP.
-          </div>
-
-          <div class="grid-2" style="gap: 14px;">
-            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
-              <h3 style="font-size: 0.92rem; color: var(--emerald-dark); margin-bottom: 10px;">Submit Current Leaf to Site Adaptation Queue</h3>
+          <div class="grid-2" style="gap: 16px;">
+            <div class="sub-panel">
+              <h3>Submit Verified Field Leaf (SHA-256 Deduplicated)</h3>
               <div class="form-row">
                 <div>
-                  <label style="font-size:0.78rem; font-weight:700;">Confirmed True Label (Agronomist/Grower)</label>
+                  <label>True Label</label>
                   <select id="adaptLabel">
                     <option value="Black Spot">Black Spot</option>
                     <option value="Downy Mildew">Downy Mildew</option>
@@ -402,23 +354,23 @@
                   </select>
                 </div>
                 <div>
-                  <label style="font-size:0.78rem; font-weight:700;">Nursery Site (Bangladesh)</label>
-                  <input type="text" id="adaptSite" value="Birulia / Savar Golap Gram" />
+                  <label>Nursery Site</label>
+                  <input type="text" id="adaptSite" value="Birulia / Savar" />
                 </div>
               </div>
               <div style="margin-bottom: 10px;">
-                <label style="font-size:0.78rem; font-weight:700;">Field Lighting / Symptom Notes</label>
-                <input type="text" id="adaptNotes" placeholder="e.g. Midday sun glare, Xiaomi handheld" />
+                <label>Notes</label>
+                <input type="text" id="adaptNotes" placeholder="Lighting or phone notes" />
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" onclick="submitAdaptationSample()">💾 Save Current Leaf (SHA-256 Audited)</button>
-                <a class="btn btn-outline btn-sm" href="/api/feedback/export">📦 Export ZIP + Manifest CSV</a>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="submitAdaptationSample()">Save Sample</button>
+                <a class="btn btn-outline btn-sm" href="/api/feedback/export">Export ZIP</a>
               </div>
-              <div id="adaptFeedbackMsg" style="margin-top:8px; font-size:0.82rem; font-weight:700;"></div>
+              <div id="adaptFeedbackMsg" style="margin-top:8px; font-size:0.82rem; font-weight:600;"></div>
             </div>
 
-            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
-              <h3 style="font-size: 0.92rem; color: var(--emerald-dark); margin-bottom: 8px;">Site Adaptation Milestone Tracker</h3>
+            <div class="sub-panel">
+              <h3>Adaptation Milestone Progress (5% / 10% / 20%)</h3>
               <div id="adaptStatsBox" style="font-size: 0.84rem;">Loading...</div>
             </div>
           </div>
@@ -427,55 +379,43 @@
         <!-- TAB 3: Verified Paper Telemetry -->
         <div id="tab-paper" class="hidden">
           <div class="grid-2" style="gap: 16px;">
-            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
-              <h3 style="font-size:0.92rem; color:var(--emerald-dark); margin-bottom:8px;">
-                1. Lab (Internal) vs. Frozen Outdoor vs. 20%-Adapted Accuracy (%)
-              </h3>
-              <div style="display:flex; gap:10px; font-size:0.74rem; margin-bottom:10px; flex-wrap:wrap;">
-                <span><b style="color:#0F4C3A;">■</b> Internal (n=1,853)</span>
-                <span><b style="color:#B83B5E;">■</b> Frozen Ext-284</span>
-                <span><b style="color:#2563EB;">■</b> 20% Adapted Ext-C2</span>
+            <div class="sub-panel">
+              <h3>Internal vs. Frozen Outdoor vs. 20% Adapted (%)</h3>
+              <div class="legend-row">
+                <span><b style="color:#0F4C3A;">■</b> Internal</span>
+                <span><b style="color:#B83B5E;">■</b> Ext-284</span>
+                <span><b style="color:#2563EB;">■</b> 20% Adapted</span>
               </div>
               <div id="chartAccuracy"></div>
             </div>
 
-            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
-              <h3 style="font-size:0.92rem; color:var(--emerald-dark); margin-bottom:8px;">
-                2. Physical Realme 10 (Helio G99) — FP32 vs. Dynamic INT8 Latency (ms, lower is faster!)
-              </h3>
-              <div style="display:flex; gap:10px; font-size:0.74rem; margin-bottom:10px; flex-wrap:wrap;">
-                <span><b style="color:#0F4C3A;">■</b> FP32 ONNX</span>
-                <span><b style="color:#D97706;">■</b> Dynamic INT8 ONNX</span>
-                <span style="color:var(--rose); font-weight:700;">Note: INT8 speeds up ResNet/Swin ~2x, slows depthwise CNNs!</span>
+            <div class="sub-panel">
+              <h3>Realme 10 Latency: FP32 vs. Dynamic INT8 (ms)</h3>
+              <div class="legend-row">
+                <span><b style="color:#0F4C3A;">■</b> FP32</span>
+                <span><b style="color:#D97706;">■</b> INT8</span>
               </div>
               <div id="chartLatency"></div>
             </div>
           </div>
 
           <div class="grid-2" style="gap: 16px; margin-top: 14px;">
-            <div style="background: #fdf6f8; border:1px solid #f2c4d2; padding: 14px; border-radius: 12px;">
-              <h3 style="font-size:0.92rem; color:var(--rose); margin-bottom:6px;">
-                3. Causal Conv2d Padding Proof (Zero -> Reflect)
-              </h3>
-              <p style="font-size:0.83rem;">
-                Replacing 27 internal <code>Conv2d</code> layers from <code>padding_mode='zeros'</code> to <code>'reflect'</code> in EfficientNet-B3 eliminated the top-left <code>(0,0)</code> corner Grad-CAM sink completely:
-              </p>
-              <div class="quality-grid" style="grid-template-columns: repeat(3,1fr); margin-top:8px;">
-                <div class="q-metric" style="background:#fff;"><small>Blank White Canvas</small><strong>75.10% → 0.00%</strong></div>
-                <div class="q-metric" style="background:#fff;"><small>Real Rose Leaves</small><strong>14.43% → 1.24% (11.6×)</strong></div>
-                <div class="q-metric" style="background:#fff;"><small>Wilcoxon p-value</small><strong>1.50 × 10⁻³⁴</strong></div>
+            <div class="sub-panel">
+              <h3>Causal Conv2d Padding Fix (Zero → Reflect)</h3>
+              <div class="metrics-grid" style="grid-template-columns: repeat(3,1fr); margin-top:8px;">
+                <div class="metric-item"><small>Blank Canvas</small><strong>75.1% → 0.0%</strong></div>
+                <div class="metric-item"><small>Real Leaves</small><strong>14.4% → 1.2%</strong></div>
+                <div class="metric-item"><small>Wilcoxon p</small><strong>1.5 × 10⁻³⁴</strong></div>
               </div>
             </div>
 
-            <div style="background: #f0f7f4; border:1px solid #c3dfd1; padding: 14px; border-radius: 12px;">
-              <h3 style="font-size:0.92rem; color:var(--emerald-dark); margin-bottom:6px;">
-                4. 4-Stage Dataset & Cross-Archive Leakage Audit
-              </h3>
-              <div class="quality-grid" style="grid-template-columns: repeat(2,1fr); margin-top:8px;">
-                <div class="q-metric" style="background:#fff;"><small>Primary Deduplication</small><strong>13,306 → 12,349 (dH≥4)</strong></div>
-                <div class="q-metric" style="background:#fff;"><small>RoseLeafSet v3 Overlap</small><strong style="color:var(--danger);">99.75% Caught!</strong></div>
-                <div class="q-metric" style="background:#fff;"><small>Ext-M1 Overlap</small><strong style="color:var(--amber);">50.18% Caught!</strong></div>
-                <div class="q-metric" style="background:#fff;"><small>Clean Ext-C2 & Ext-284</small><strong style="color:var(--safe);">0.00% Overlap</strong></div>
+            <div class="sub-panel">
+              <h3>4-Stage Leakage Audit</h3>
+              <div class="metrics-grid" style="grid-template-columns: repeat(2,1fr); margin-top:8px;">
+                <div class="metric-item"><small>Deduplicated</small><strong>13,306 → 12,349</strong></div>
+                <div class="metric-item"><small>RoseLeafSet Overlap</small><strong style="color:var(--danger);">99.75% Caught</strong></div>
+                <div class="metric-item"><small>Ext-M1 Overlap</small><strong style="color:var(--amber);">50.18% Caught</strong></div>
+                <div class="metric-item"><small>Ext-C2 / Ext-284</small><strong style="color:var(--safe);">0.00% Clean</strong></div>
               </div>
             </div>
           </div>
@@ -483,22 +423,19 @@
 
         <!-- TAB 4: Embedded ONNX Binary Stamps -->
         <div id="tab-stamps" class="hidden">
-          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-            Cryptographic authorship & provenance metadata embedded directly inside every loaded <code>.onnx</code> binary header:
-          </p>
           <div id="stampsContainer"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <strong>RoseGuard BD (গোলাপ-রক্ষক)</strong> — Designed &amp; Developed by <strong>Sadman Sami</strong> (Lead Researcher &amp; Principal System Developer, Dept. of CSE, Daffodil International University) •
-    <a href="https://github.com/sadmansamii/rose-leaf-disease-fydp" target="_blank" rel="noopener">DIU CSE FYDP 2026 Research Archive</a> •
-    <a href="https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk" target="_blank" rel="noopener">📱 Offline Android APK (v1.1)</a> •
-    Disclaimer: AI decision-support tool; confirm major pesticide treatments with local DAE / SAAO or dial <strong>16123</strong>.
+  <footer class="footer">
+    <strong>RoseGuard BD</strong> · Developed by <strong>Sadman Sami</strong> (DIU CSE) ·
+    <a href="https://github.com/sadmansamii/rose-leaf-disease-fydp" target="_blank" rel="noopener">Research Archive</a> ·
+    <a href="https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk" target="_blank" rel="noopener">Offline Android APK (v1.1)</a> ·
+    DAE Helpline: <a href="tel:16123"><strong>16123</strong></a>
   </footer>
 
-  <script src="/static/app.js?v=10"></script>
+  <script src="/static/app.js?v=11"></script>
 </body>
 </html>
