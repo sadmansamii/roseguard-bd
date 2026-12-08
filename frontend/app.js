@@ -235,69 +235,101 @@ function renderDiagnosis(data) {
     warnDiv.appendChild(el);
   });
 
-  // Main Result Hero
+  // Main Result Hero (Handle Open-Set Non-Leaf / OOD Rejection FIRST!)
   const hero = document.getElementById("resultHero");
-  const isHealthy = inference.prediction === "Fresh Leaf";
-  hero.className = "result-hero " + (safety_gate.abstain ? "abstain" : isHealthy ? "healthy" : "disease");
+  const ood = data.ood_gate || { ood_rejected: false, reasons_bn: [], reasons_en: [], max_logit: 0, ood_threshold: 0 };
+  const isOod = !!ood.ood_rejected;
+  const isHealthy = !isOod && inference.prediction === "Fresh Leaf";
+  hero.className = "result-hero " + (isOod ? "disease" : safety_gate.abstain ? "abstain" : isHealthy ? "healthy" : "disease");
 
   const pill = document.getElementById("safetyPill");
-  pill.className = "badge " + (safety_gate.abstain ? "amber" : isHealthy ? "safe" : "rose");
+  pill.className = "badge " + (isOod ? "danger" : safety_gate.abstain ? "amber" : isHealthy ? "safe" : "rose");
   pill.textContent = bn ? safety_gate.decision_bn : safety_gate.decision_en;
 
-  document.getElementById("predDiseaseName").textContent = bn ? advisory.name_bn : advisory.name_en;
-  document.getElementById("predPathogen").textContent = `${bn ? advisory.pathogen_bn : advisory.pathogen_en} • ${
-    bn ? inference.model_name_bn : inference.model_name
-  }`;
+  if (isOod) {
+    document.getElementById("predDiseaseName").textContent = bn
+      ? "এটি গোলাপ পাতার ছবি নয়!"
+      : "Not a Rose Leaf (Non-Leaf Image)";
+    document.getElementById("predPathogen").textContent = bn
+      ? `ওপেন-সেট OOD গার্ড সক্রিয় • Max-Logit: ${ood.max_logit} (সীমা ${ood.ood_threshold}) • কৃত্রিম রঙ: ${quality.artificial_hue_pct || 0}%`
+      : `Open-Set OOD Guard Triggered • Max-Logit: ${ood.max_logit} (min ${ood.ood_threshold}) • Artificial hue: ${quality.artificial_hue_pct || 0}%`;
+    document.getElementById("confValue").textContent = bn ? "প্রত্যাখ্যাত (OOD)" : "Rejected (OOD)";
+    const fill = document.getElementById("confBarFill");
+    fill.style.width = "100%";
+    fill.style.background = "#b91c1c";
+    document.getElementById("confMetaRow").innerHTML = `
+      <span>Closed-set Softmax (${inference.prediction} ${inference.calibrated_confidence.toFixed(1)}%) <b>suppressed by OOD Gate</b></span>
+      <span>Energy: <b>${ood.energy_score}</b></span>
+    `;
 
-  const conf = inference.calibrated_confidence;
-  document.getElementById("confValue").textContent = `${conf.toFixed(2)}%`;
-  const fill = document.getElementById("confBarFill");
-  fill.style.width = `${Math.min(100, conf)}%`;
-  fill.style.background = safety_gate.abstain ? "#d97706" : isHealthy ? "#15803d" : "#b83b5e";
-
-  document.getElementById("confMetaRow").innerHTML = `
-    <span>Raw: ${inference.raw_confidence.toFixed(2)}% → Calibrated (T*=${inference.t_star}): <b>${conf.toFixed(2)}%</b></span>
-    <span>Realme 10 Est: <b>${inference.realme_ms} ms</b></span>
-  `;
-
-  // Abstention box
-  const absBox = document.getElementById("abstainBox");
-  if (safety_gate.abstain) {
+    const absBox = document.getElementById("abstainBox");
+    absBox.className = "alert-box alert-danger";
     absBox.classList.remove("hidden");
+    const reasons = (bn ? ood.reasons_bn : ood.reasons_en).join(" ");
     absBox.innerHTML = bn
-      ? `⚠️ <strong>নিরাপত্তা গেট সক্রিয় (কনফিডেন্স ${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> ভুল করে অসুস্থ পাতাকে 'সুস্থ' বলা ঠেকাতে AI চূড়ান্ত সিদ্ধান্ত দেয়নি। পাতাটি হাতের ছায়ায় ধরে আবার স্পষ্ট ছবি তুলুন অথবা <strong>১৬১২৩</strong> কৃষি কল সেন্টারে কথা বলুন।`
-      : `⚠️ <strong>Selective Abstention Triggered (${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> To prevent dangerous false-healthy errors, the model abstains. Shade the leaf and retake, or consult DAE Hotline <strong>16123</strong>.`;
-  } else if (safety_gate.glare_fresh_caution) {
-    absBox.classList.remove("hidden");
-    absBox.innerHTML = bn
-      ? `☀️ <strong>কড়া রোদ সতর্কতা:</strong> খোলা রোদের ঝলকানিতে পাউডারি মিলডিউ অনেক সময় সুস্থ পাতার মতো দেখায়। নিশ্চিত হতে হাতের ছায়ায় আরেকবার স্ক্যান করুন।`
-      : `☀️ <strong>Midday Glare Caution:</strong> Thin white Powdery Mildew can look like sun glare on healthy leaves outdoors. Shade the leaf and rescan to confirm.`;
-  } else {
-    absBox.classList.add("hidden");
-  }
+      ? `🚫 <strong>ভুয়া রোগ দেখানো বন্ধ করা হয়েছে:</strong> ${reasons} অনুগ্রহ করে ল্যাপটপ, স্ক্রিনশট বা অন্য বস্তুর বদলে <strong>একটি আসল গোলাপ পাতার স্পষ্ট ক্লোজ-আপ ছবি</strong> দিন।`
+      : `🚫 <strong>False Diagnosis Blocked:</strong> ${reasons} Standard 7-class classifiers force non-leaf photos (laptops, screenshots, faces) into a disease class — our OOD Energy + Botanical Chroma Guard blocked this. Please upload a clear single rose leaf photo.`;
 
-  // Viral no-fungicide alert on Rose Mosaic
-  const viralBox = document.getElementById("viralBox");
-  if (inference.prediction === "Rose Mosaic") {
-    viralBox.classList.remove("hidden");
-    viralBox.innerHTML = bn
-      ? "🚫 <strong>টাকা বাঁচান — কোনো ছত্রাকনাশক স্প্রে করবেন না!</strong> রোজ মোজাইক একটি ভাইরাস রোগ; কোনো স্প্রে দিয়ে ভাইরাস সারে না।"
-      : "🚫 <strong>Save Your Money — Do NOT Spray Fungicides!</strong> Rose Mosaic is viral and cannot be cured by chemical sprays.";
+    document.getElementById("viralBox").classList.add("hidden");
+    document.getElementById("advisorySection").classList.add("hidden");
   } else {
-    viralBox.classList.add("hidden");
-  }
+    document.getElementById("advisorySection").classList.remove("hidden");
+    document.getElementById("predDiseaseName").textContent = bn ? advisory.name_bn : advisory.name_en;
+    document.getElementById("predPathogen").textContent = `${bn ? advisory.pathogen_bn : advisory.pathogen_en} • ${
+      bn ? inference.model_name_bn : inference.model_name
+    }`;
 
-  // Care Advisory
-  document.getElementById("spreadRiskText").textContent = bn ? advisory.spread_risk_bn : advisory.spread_risk_en;
-  const list = document.getElementById("careStepsList");
-  list.innerHTML = "";
-  (bn ? advisory.immediate_steps_bn : advisory.immediate_steps_en).forEach((step, idx) => {
-    const li = document.createElement("li");
-    li.innerHTML = `<span class="care-num">${idx + 1}</span><span>${step}</span>`;
-    list.appendChild(li);
-  });
-  document.getElementById("daeGuidanceText").textContent = bn ? advisory.dae_guidance_bn : advisory.dae_guidance_en;
-  document.getElementById("chemWarnText").textContent = "🛡️ " + (bn ? advisory.chemical_warning_bn : advisory.chemical_warning_en);
+    const conf = inference.calibrated_confidence;
+    document.getElementById("confValue").textContent = `${conf.toFixed(2)}%`;
+    const fill = document.getElementById("confBarFill");
+    fill.style.width = `${Math.min(100, conf)}%`;
+    fill.style.background = safety_gate.abstain ? "#d97706" : isHealthy ? "#15803d" : "#b83b5e";
+
+    document.getElementById("confMetaRow").innerHTML = `
+      <span>Raw: ${inference.raw_confidence.toFixed(2)}% → Calibrated (T*=${inference.t_star}): <b>${conf.toFixed(2)}%</b> • Max-Logit: ${ood.max_logit}</span>
+      <span>Realme 10 Est: <b>${inference.realme_ms} ms</b></span>
+    `;
+
+    // Abstention box
+    const absBox = document.getElementById("abstainBox");
+    absBox.className = "alert-box alert-warn";
+    if (safety_gate.abstain) {
+      absBox.classList.remove("hidden");
+      absBox.innerHTML = bn
+        ? `⚠️ <strong>নিরাপত্তা গেট সক্রিয় (কনফিডেন্স ${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> ভুল করে অসুস্থ পাতাকে 'সুস্থ' বলা ঠেকাতে AI চূড়ান্ত সিদ্ধান্ত দেয়নি। পাতাটি হাতের ছায়ায় ধরে আবার স্পষ্ট ছবি তুলুন অথবা <strong>১৬১২৩</strong> কৃষি কল সেন্টারে কথা বলুন।`
+        : `⚠️ <strong>Selective Abstention Triggered (${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> To prevent dangerous false-healthy errors, the model abstains. Shade the leaf and retake, or consult DAE Hotline <strong>16123</strong>.`;
+    } else if (safety_gate.glare_fresh_caution) {
+      absBox.classList.remove("hidden");
+      absBox.innerHTML = bn
+        ? `☀️ <strong>কড়া রোদ সতর্কতা:</strong> খোলা রোদের ঝলকানিতে পাউডারি মিলডিউ অনেক সময় সুস্থ পাতার মতো দেখায়। নিশ্চিত হতে হাতের ছায়ায় আরেকবার স্ক্যান করুন।`
+        : `☀️ <strong>Midday Glare Caution:</strong> Thin white Powdery Mildew can look like sun glare on healthy leaves outdoors. Shade the leaf and rescan to confirm.`;
+    } else {
+      absBox.classList.add("hidden");
+    }
+
+    // Viral no-fungicide alert on Rose Mosaic
+    const viralBox = document.getElementById("viralBox");
+    if (inference.prediction === "Rose Mosaic") {
+      viralBox.classList.remove("hidden");
+      viralBox.innerHTML = bn
+        ? "🚫 <strong>টাকা বাঁচান — কোনো ছত্রাকনাশক স্প্রে করবেন না!</strong> রোজ মোজাইক একটি ভাইরাস রোগ; কোনো স্প্রে দিয়ে ভাইরাস সারে না।"
+        : "🚫 <strong>Save Your Money — Do NOT Spray Fungicides!</strong> Rose Mosaic is viral and cannot be cured by chemical sprays.";
+    } else {
+      viralBox.classList.add("hidden");
+    }
+
+    // Care Advisory
+    document.getElementById("spreadRiskText").textContent = bn ? advisory.spread_risk_bn : advisory.spread_risk_en;
+    const list = document.getElementById("careStepsList");
+    list.innerHTML = "";
+    (bn ? advisory.immediate_steps_bn : advisory.immediate_steps_en).forEach((step, idx) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="care-num">${idx + 1}</span><span>${step}</span>`;
+      list.appendChild(li);
+    });
+    document.getElementById("daeGuidanceText").textContent = bn ? advisory.dae_guidance_bn : advisory.dae_guidance_en;
+    document.getElementById("chemWarnText").textContent = "🛡️ " + (bn ? advisory.chemical_warning_bn : advisory.chemical_warning_en);
+  }
 
   // Sync Adaptation dropdown default
   const adaptSel = document.getElementById("adaptLabel");
@@ -327,7 +359,9 @@ function speakBangla() {
     return;
   }
   window.speechSynthesis.cancel();
-  const text = lastResult.safety_gate.abstain
+  const text = lastResult.safety_gate.ood_rejected
+    ? "সতর্কতা! এটি গোলাপ পাতার ছবি নয়। অনুগ্রহ করে একটি আসল গোলাপ পাতার স্পষ্ট ছবি তুলুন।"
+    : lastResult.safety_gate.abstain
     ? "সতর্কতা! মডেলটি এই ছবিতে পুরোপুরি নিশ্চিত হতে পারেনি। অনুগ্রহ করে পাতাটি হাতের ছায়ায় ধরে আবার স্পষ্ট করে ছবি তুলুন, অথবা ১৬১২৩ কৃষি কল সেন্টারে যোগাযোগ করুন।"
     : lastResult.advisory.voice_bn;
   const utter = new SpeechSynthesisUtterance(text);

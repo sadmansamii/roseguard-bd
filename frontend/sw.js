@@ -1,4 +1,4 @@
-const CACHE_NAME = "roseguard-bd-v2";
+const CACHE_NAME = "roseguard-bd-v3";
 const STATIC_ASSETS = ["/", "/static/styles.css", "/static/app.js", "/manifest.json"];
 
 self.addEventListener("install", (event) => {

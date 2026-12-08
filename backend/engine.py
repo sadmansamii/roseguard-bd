@@ -36,6 +36,7 @@ MODEL_REGISTRY = {
         "size_mb": 13.22,
         "params_m": 3.47,
         "t_star": 1.418821,
+        "ood_max_logit_min": 3.80,
         "realme_ms": 28.12,
         "realme_fps": 35.6,
         "internal_acc": 98.13,
@@ -51,6 +52,7 @@ MODEL_REGISTRY = {
         "size_mb": 29.85,
         "params_m": 27.92,
         "t_star": 2.060422,
+        "ood_max_logit_min": 4.50,
         "realme_ms": 126.89,
         "realme_fps": 7.9,
         "internal_acc": 98.33,
@@ -66,6 +68,7 @@ MODEL_REGISTRY = {
         "size_mb": 27.33,
         "params_m": 28.22,
         "t_star": 1.425266,
+        "ood_max_logit_min": 3.30,
         "realme_ms": 246.80,
         "realme_fps": 4.1,
         "internal_acc": 97.93,
@@ -81,6 +84,7 @@ MODEL_REGISTRY = {
         "size_mb": 23.60,
         "params_m": 24.56,
         "t_star": 1.902532,
+        "ood_max_logit_min": 4.20,
         "realme_ms": 111.84,
         "realme_fps": 8.9,
         "internal_acc": 98.08,
@@ -193,11 +197,34 @@ def analyze_field_quality(img_rgb: Image.Image) -> Dict:
     )
     sharpness = float(np.var(lap))
 
-    # 3. Mean brightness & organic foliage pixel presence (green/yellow-green/olive/rust-brown hues)
+    # 3. Mean brightness & HSV botanical chroma analysis (separates genuine leaf pigments from laptops/screens/selfies!)
     brightness = float(np.mean(gray))
-    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-    foliage_mask = ((g > b + 8) & (g > 30)) | ((r > b + 15) & (g > b + 8) & (r < 235))
-    foliage_pct = float(np.mean(foliage_mask) * 100.0)
+    arr01 = arr / 255.0
+    r0, g0, b0 = arr01[:, :, 0], arr01[:, :, 1], arr01[:, :, 2]
+    mx = np.max(arr01, axis=2)
+    mn = np.min(arr01, axis=2)
+    diff = mx - mn
+    sat = np.where(mx > 1e-5, diff / (mx + 1e-5), 0.0)
+    hue = np.zeros_like(mx)
+    m_nz = diff > 1e-5
+    mr = m_nz & (mx == r0)
+    mg = m_nz & (mx == g0)
+    mb = m_nz & (mx == b0)
+    hue[mr] = (60.0 * ((g0[mr] - b0[mr]) / diff[mr]) + 360.0) % 360.0
+    hue[mg] = 60.0 * ((b0[mg] - r0[mg]) / diff[mg]) + 120.0
+    hue[mb] = 60.0 * ((r0[mb] - g0[mb]) / diff[mb]) + 240.0
+
+    # Genuine plant chlorophyll green (Hue 58..165 deg) + organic diseased olive/yellow (Hue 25..58 deg)
+    true_green_pct = float(np.mean((hue >= 58.0) & (hue <= 165.0) & (sat >= 0.14) & (mx >= 0.10) & (mx <= 0.94)) * 100.0)
+    organic_yellow_pct = float(np.mean((hue >= 25.0) & (hue < 58.0) & (sat >= 0.18) & (sat <= 0.85) & (mx >= 0.12) & (mx <= 0.88)) * 100.0)
+    foliage_pct = true_green_pct + organic_yellow_pct
+
+    # Artificial non-plant hues (blue/cyan/purple/magenta screens, keyboards, clothes — ~0% on real rose leaves!)
+    artificial_hue_pct = float(np.mean((hue >= 175.0) & (hue <= 330.0) & (sat >= 0.15)) * 100.0)
+
+    # Top & bottom dark letterbox / phone UI screenshot bars
+    tb_strip = np.concatenate([mx[:38, :], mx[-38:, :]], axis=0)
+    letterbox_black_pct = float(np.mean(tb_strip < 0.07) * 100.0)
 
     warnings_bn: List[str] = []
     warnings_en: List[str] = []
@@ -240,8 +267,66 @@ def analyze_field_quality(img_rgb: Image.Image) -> Dict:
         "sharpness": round(sharpness, 1),
         "brightness": round(brightness, 1),
         "foliage_pct": round(foliage_pct, 1),
+        "true_green_pct": round(true_green_pct, 1),
+        "artificial_hue_pct": round(artificial_hue_pct, 1),
+        "letterbox_black_pct": round(letterbox_black_pct, 1),
         "warnings_bn": warnings_bn,
         "warnings_en": warnings_en,
+    }
+
+
+def evaluate_ood_leaf_gate(quality: Dict, inference: Dict) -> Dict:
+    """
+    Open-Set / Out-of-Distribution (OOD) Non-Leaf Gatekeeper combining:
+      1. Botanical HSV chlorophyll/leaf chroma + artificial-hue screen/object detector
+      2. Per-model Max-Logit & Energy-Based OOD score (Liu et al., NeurIPS 2020)
+    Prevents closed-set 7-class Softmax from assigning fake rose diseases to laptops,
+    screenshots, selfies, furniture, or non-plant photos!
+    """
+    max_logit = float(inference.get("max_logit", 0.0))
+    ood_min = float(inference.get("ood_max_logit_min", 3.80))
+    energy = float(inference.get("energy_score", max_logit))
+    botanical = float(quality.get("foliage_pct", 0.0))
+    true_green = float(quality.get("true_green_pct", 0.0))
+    art_hue = float(quality.get("artificial_hue_pct", 0.0))
+    letterbox = float(quality.get("letterbox_black_pct", 0.0))
+
+    reasons_bn: List[str] = []
+    reasons_en: List[str] = []
+
+    if botanical < 3.5:
+        reasons_bn.append(f"ছবিতে কোনো গাছের পাতার সবুজ বা প্রাকৃতিক রঙ পাওয়া যায়নি ({botanical:.1f}%)।")
+        reasons_en.append(f"No botanical leaf pigment detected ({botanical:.1f}% foliage chroma).")
+
+    if art_hue >= 6.0 and (true_green < 25.0 or max_logit < ood_min * 1.4):
+        reasons_bn.append(f"কৃত্রিম নীল/বেগুনি/স্ক্রিন রঙ শনাক্ত হয়েছে ({art_hue:.1f}%) — এটি গোলাপ পাতা নয়।")
+        reasons_en.append(f"Artificial non-plant colors detected ({art_hue:.1f}% blue/cyan/purple spectrum).")
+
+    if max_logit < ood_min and (true_green < 30.0 or art_hue >= 2.0 or letterbox >= 20.0):
+        reasons_bn.append(
+            f"OOD এনার্জি স্কোর অনেক কম (Max-Logit {max_logit:.2f} < {ood_min:.2f}) — মডেল এটিকে গোলাপ পাতা হিসেবে চিনতে পারেনি।"
+        )
+        reasons_en.append(
+            f"Low OOD logit energy (Max-Logit {max_logit:.2f} < {ood_min:.2f}) — outside the 7-class rose leaf distribution."
+        )
+
+    if max_logit < ood_min * 0.65:
+        reasons_bn.append(
+            f"অতি নিম্ন OOD ফিচার অ্যাক্টিভেশন ({max_logit:.2f}) — ছবিটি গোলাপ পাতার মতো নয়।"
+        )
+        reasons_en.append(
+            f"Very low leaf feature activation ({max_logit:.2f} << {ood_min:.2f}) — non-leaf / OOD input."
+        )
+
+    is_not_leaf = len(reasons_en) > 0
+    return {
+        "is_rose_leaf": not is_not_leaf,
+        "ood_rejected": is_not_leaf,
+        "max_logit": round(max_logit, 2),
+        "ood_threshold": round(ood_min, 2),
+        "energy_score": round(energy, 2),
+        "reasons_bn": reasons_bn,
+        "reasons_en": reasons_en,
     }
 
 
@@ -255,6 +340,9 @@ def run_single_model(model_key: str, x_tensor: np.ndarray) -> Dict:
     raw_probs = softmax_np(logits, temperature=1.0)
     cal_probs = softmax_np(logits, temperature=meta["t_star"])
     top_idx = int(np.argmax(cal_probs))
+    max_logit = float(np.max(logits))
+    shifted = logits.astype(np.float64) - max_logit
+    energy_score = float(max_logit + np.log(np.sum(np.exp(shifted))))
 
     return {
         "model_id": model_key,
@@ -263,6 +351,9 @@ def run_single_model(model_key: str, x_tensor: np.ndarray) -> Dict:
         "family": meta["family"],
         "size_mb": meta["size_mb"],
         "t_star": meta["t_star"],
+        "max_logit": round(max_logit, 3),
+        "energy_score": round(energy_score, 3),
+        "ood_max_logit_min": meta["ood_max_logit_min"],
         "latency_ms": round(elapsed_ms, 2),
         "realme_ms": meta["realme_ms"],
         "prediction": CLASS_NAMES[top_idx],
@@ -287,6 +378,9 @@ def run_ensemble(x_tensor: np.ndarray) -> Dict:
     agreement = votes.count(CLASS_NAMES[top_idx])
 
     clean_members = [{k: v for k, v in r.items() if not k.startswith("_")} for r in member_results]
+    avg_max_logit = float(np.mean([r["max_logit"] for r in member_results]))
+    avg_energy = float(np.mean([r["energy_score"] for r in member_results]))
+    avg_ood_min = float(np.mean([r["ood_max_logit_min"] for r in member_results]))
     return {
         "model_id": "ensemble",
         "model_name": "Calibrated Top-3 Ensemble (Swin + ConvNeXt + ResNet-50)",
@@ -294,6 +388,9 @@ def run_ensemble(x_tensor: np.ndarray) -> Dict:
         "family": "Multi-Family Soft-Voting Ensemble",
         "size_mb": round(sum(MODEL_REGISTRY[k]["size_mb"] for k in ENSEMBLE_MEMBERS), 2),
         "t_star": "Per-model T* (2.06 / 1.43 / 1.90)",
+        "max_logit": round(avg_max_logit, 3),
+        "energy_score": round(avg_energy, 3),
+        "ood_max_logit_min": round(avg_ood_min, 2),
         "latency_ms": round(total_ms, 2),
         "realme_ms": round(sum(MODEL_REGISTRY[k]["realme_ms"] for k in ENSEMBLE_MEMBERS), 2),
         "prediction": CLASS_NAMES[top_idx],

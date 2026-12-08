@@ -26,6 +26,7 @@ from engine import (
     analyze_field_quality,
     compute_xai_heatmap,
     decode_and_composite_rgb,
+    evaluate_ood_leaf_gate,
     preprocess_pil,
     read_onnx_binary_stamps,
     run_ensemble,
@@ -113,31 +114,44 @@ async def predict(
         raise HTTPException(status_code=400, detail=f"Unsupported mode: {mode}")
 
     tau_clamped = max(0.0, min(0.99, float(tau)))
+    ood_gate = evaluate_ood_leaf_gate(quality, res)
     conf_ratio = res["calibrated_confidence"] / 100.0
-    abstain = conf_ratio < tau_clamped
+    abstain = ood_gate["ood_rejected"] or (conf_ratio < tau_clamped)
 
     # Extra Bangladeshi midday glare safety warning if outdoor glare + Fresh Leaf!
     glare_fresh_caution = (
-        res["prediction"] == "Fresh Leaf"
+        (not ood_gate["ood_rejected"])
+        and res["prediction"] == "Fresh Leaf"
         and quality["scene_type"] == "natural_field_outdoor"
         and quality["glare_pct"] >= 12.0
     )
+
+    if ood_gate["ood_rejected"]:
+        decision_bn = "🚫 এটি গোলাপ পাতার ছবি নয় (OOD নন-লিফ ব্লক)"
+        decision_en = "NOT A ROSE LEAF — Rejected by Open-Set OOD Guard"
+    elif abstain:
+        decision_bn = "⚠️ নিশ্চিত নই — ছায়ায় আবার ছবি তুলুন বা ১৬১২৩-এ কথা বলুন"
+        decision_en = "UNCERTAIN (ABSTAIN) — Retake in shade or consult DAE agronomist (16123)"
+    elif glare_fresh_caution:
+        decision_bn = "🟡 রোদের ঝলকানি — ছায়ায় যাচাই করুন"
+        decision_en = "SUN GLARE CAUTION — Verify in shade"
+    else:
+        decision_bn = "🟢 নিশ্চিত ডায়াগনোসিস"
+        decision_en = "CONFIDENT DIAGNOSIS"
 
     advisory = DISEASE_ADVISORY[res["prediction"]]
     return {
         "image_sha256": hashlib.sha256(raw_bytes).hexdigest()[:16],
         "quality": quality,
         "inference": res,
+        "ood_gate": ood_gate,
         "safety_gate": {
             "tau": tau_clamped,
             "abstain": abstain,
+            "ood_rejected": ood_gate["ood_rejected"],
             "glare_fresh_caution": glare_fresh_caution,
-            "decision_bn": "⚠️ নিশ্চিত নই — ছায়ায় আবার ছবি তুলুন বা ১৬১২৩-এ কথা বলুন"
-            if abstain
-            else ("🟢 নিশ্চিত ডায়াগনোসিস" if not glare_fresh_caution else "🟡 রোদের ঝলকানি — ছায়ায় যাচাই করুন"),
-            "decision_en": "UNCERTAIN (ABSTAIN) — Retake in shade or consult DAE agronomist (16123)"
-            if abstain
-            else ("CONFIDENT DIAGNOSIS" if not glare_fresh_caution else "SUN GLARE CAUTION — Verify in shade"),
+            "decision_bn": decision_bn,
+            "decision_en": decision_en,
         },
         "advisory": advisory,
         "hotline": BD_HOTLINE,
