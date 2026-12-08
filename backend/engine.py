@@ -214,9 +214,9 @@ def analyze_field_quality(img_rgb: Image.Image) -> Dict:
     hue[mg] = 60.0 * ((b0[mg] - r0[mg]) / diff[mg]) + 120.0
     hue[mb] = 60.0 * ((r0[mb] - g0[mb]) / diff[mb]) + 240.0
 
-    # Genuine plant chlorophyll green (Hue 58..165 deg) + organic diseased olive/yellow (Hue 25..58 deg)
+    # Genuine plant chlorophyll green (Hue 58..165 deg) + organic diseased yellow-olive (Hue 38..58 deg; excludes orange fur/skin!)
     true_green_pct = float(np.mean((hue >= 58.0) & (hue <= 165.0) & (sat >= 0.14) & (mx >= 0.10) & (mx <= 0.94)) * 100.0)
-    organic_yellow_pct = float(np.mean((hue >= 25.0) & (hue < 58.0) & (sat >= 0.18) & (sat <= 0.85) & (mx >= 0.12) & (mx <= 0.88)) * 100.0)
+    organic_yellow_pct = float(np.mean((hue >= 38.0) & (hue < 58.0) & (sat >= 0.18) & (sat <= 0.85) & (mx >= 0.12) & (mx <= 0.88)) * 100.0)
     foliage_pct = true_green_pct + organic_yellow_pct
 
     # Artificial non-plant hues (blue/cyan/purple/magenta screens, keyboards, clothes — ~0% on real rose leaves!)

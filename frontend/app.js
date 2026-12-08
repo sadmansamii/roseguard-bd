@@ -272,6 +272,33 @@ function renderDiagnosis(data) {
 
     document.getElementById("viralBox").classList.add("hidden");
     document.getElementById("advisorySection").classList.add("hidden");
+  } else if (safety_gate.abstain) {
+    // Safety-First Abstention: NEVER display a big bold disease name or spray advice when uncertain (< tau)!
+    document.getElementById("advisorySection").classList.add("hidden");
+    document.getElementById("viralBox").classList.add("hidden");
+    document.getElementById("predDiseaseName").textContent = bn
+      ? "নিশ্চিত হওয়া যায়নি — আবার ছবি তুলুন"
+      : "Uncertain — Please Retake Photo";
+    document.getElementById("predPathogen").textContent = bn
+      ? `কনফিডেন্স থ্রেশহোল্ড τ=${Math.round(safety_gate.tau * 100)}%-এর নিচে • ${inference.model_name_bn}`
+      : `Calibrated confidence below safety gate τ=${Math.round(safety_gate.tau * 100)}% • ${inference.model_name}`;
+
+    const conf = inference.calibrated_confidence;
+    document.getElementById("confValue").textContent = `${conf.toFixed(2)}%`;
+    const fill = document.getElementById("confBarFill");
+    fill.style.width = `${Math.min(100, conf)}%`;
+    fill.style.background = "#d97706";
+    document.getElementById("confMetaRow").innerHTML = `
+      <span>Raw: ${inference.raw_confidence.toFixed(2)}% → Calibrated (T*=${inference.t_star}): <b>${conf.toFixed(2)}%</b> • Max-Logit: ${ood.max_logit}</span>
+      <span>Realme 10 Est: <b>${inference.realme_ms} ms</b></span>
+    `;
+
+    const absBox = document.getElementById("abstainBox");
+    absBox.className = "alert-box alert-warn";
+    absBox.classList.remove("hidden");
+    absBox.innerHTML = bn
+      ? `⚠️ <strong>নিরাপত্তা গেট সক্রিয় (${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> ভুল রোগ বা ভুল 'সুস্থ' বলা ঠেকাতে কোনো রোগের নাম বা ওষুধ দেখানো হয়নি। অনুগ্রহ করে ১টি পাতা হাতের ছায়ায় ধরে স্পষ্ট ছবি তুলুন অথবা <strong>১৬১২৩</strong> কৃষি কল সেন্টারে কথা বলুন।`
+      : `⚠️ <strong>Selective Abstention Active (${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> Disease name &amp; spray steps are intentionally withheld to prevent false-healthy or wrong-spray mistakes. Shade one single leaf and retake, or call DAE Hotline <strong>16123</strong>.`;
   } else {
     document.getElementById("advisorySection").classList.remove("hidden");
     document.getElementById("predDiseaseName").textContent = bn ? advisory.name_bn : advisory.name_en;
@@ -283,22 +310,16 @@ function renderDiagnosis(data) {
     document.getElementById("confValue").textContent = `${conf.toFixed(2)}%`;
     const fill = document.getElementById("confBarFill");
     fill.style.width = `${Math.min(100, conf)}%`;
-    fill.style.background = safety_gate.abstain ? "#d97706" : isHealthy ? "#15803d" : "#b83b5e";
+    fill.style.background = isHealthy ? "#15803d" : "#b83b5e";
 
     document.getElementById("confMetaRow").innerHTML = `
       <span>Raw: ${inference.raw_confidence.toFixed(2)}% → Calibrated (T*=${inference.t_star}): <b>${conf.toFixed(2)}%</b> • Max-Logit: ${ood.max_logit}</span>
       <span>Realme 10 Est: <b>${inference.realme_ms} ms</b></span>
     `;
 
-    // Abstention box
     const absBox = document.getElementById("abstainBox");
     absBox.className = "alert-box alert-warn";
-    if (safety_gate.abstain) {
-      absBox.classList.remove("hidden");
-      absBox.innerHTML = bn
-        ? `⚠️ <strong>নিরাপত্তা গেট সক্রিয় (কনফিডেন্স ${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> ভুল করে অসুস্থ পাতাকে 'সুস্থ' বলা ঠেকাতে AI চূড়ান্ত সিদ্ধান্ত দেয়নি। পাতাটি হাতের ছায়ায় ধরে আবার স্পষ্ট ছবি তুলুন অথবা <strong>১৬১২৩</strong> কৃষি কল সেন্টারে কথা বলুন।`
-        : `⚠️ <strong>Selective Abstention Triggered (${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> To prevent dangerous false-healthy errors, the model abstains. Shade the leaf and retake, or consult DAE Hotline <strong>16123</strong>.`;
-    } else if (safety_gate.glare_fresh_caution) {
+    if (safety_gate.glare_fresh_caution) {
       absBox.classList.remove("hidden");
       absBox.innerHTML = bn
         ? `☀️ <strong>কড়া রোদ সতর্কতা:</strong> খোলা রোদের ঝলকানিতে পাউডারি মিলডিউ অনেক সময় সুস্থ পাতার মতো দেখায়। নিশ্চিত হতে হাতের ছায়ায় আরেকবার স্ক্যান করুন।`
