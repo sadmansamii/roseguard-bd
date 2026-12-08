@@ -3,7 +3,7 @@
 let currentLang = "bn";
 let currentView = "farmer";
 let currentMode = "accurate"; // Default: Swin-Tiny INT8 (98.65%) for gallery/single-photo uploads; MobileNetV3-L for Live Camera Preview!
-let currentTau = 0.85;
+let currentTau = 0.75;
 let currentBlob = null;
 let currentFilename = "leaf.jpg";
 let lastResult = null;

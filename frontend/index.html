@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <link rel="stylesheet" href="/static/styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -141,12 +141,12 @@
           <div style="background: var(--surface-soft); padding: 10px 12px; border-radius: 11px; margin-bottom: 12px;">
             <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
               <span id="tauLabel">🛡️ সেফটি অ্যাবস্টেনশন গেট (τ থ্রেশহোল্ড)</span>
-              <span id="tauVal" style="color: var(--rose);">0.85 (85%)</span>
+              <span id="tauVal" style="color: var(--rose);">0.75 (75%)</span>
             </div>
-            <input type="range" id="tauSlider" min="0.00" max="0.98" step="0.01" value="0.85" oninput="onTauChange(this.value)" />
+            <input type="range" id="tauSlider" min="0.00" max="0.98" step="0.01" value="0.75" oninput="onTauChange(this.value)" />
             <div style="display:flex; justify-content:space-between; font-size:0.71rem; color: var(--muted);">
               <span>0.00 (Always guess)</span>
-              <span>0.85 (Field balanced)</span>
+              <span>0.75 (Balanced • 99.2% sel.)</span>
               <span>0.95 (FH% &lt; 2% Strict)</span>
             </div>
           </div>
@@ -463,6 +463,6 @@
     Disclaimer: AI decision-support tool; confirm major pesticide treatments with local DAE / SAAO or dial <strong>16123</strong>.
   </footer>
 
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>
