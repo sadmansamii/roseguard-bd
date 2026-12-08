@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=6" />
+  <link rel="stylesheet" href="/static/styles.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -79,6 +79,33 @@
             </div>
             <div id="previewBox" class="preview-box">
               <img id="previewImg" alt="Uploaded rose leaf preview" />
+            </div>
+
+            <!-- Interactive Leaf / Lesion Spot Cropper (Touch + Mouse) -->
+            <div id="cropperWrap" class="cropper-wrap hidden">
+              <div class="cropper-hint" id="cropHintTxt">✂️ বক্সটি টেনে পাতা বা রোগের দাগের ওপর বসান এবং সাইজ ছোট-বড় করুন</div>
+              <div class="cropper-stage">
+                <canvas id="cropCanvas"></canvas>
+              </div>
+              <div class="cropper-slider-row">
+                <span id="cropSizeLbl">🔍 ক্রপ সাইজ:</span>
+                <input type="range" id="cropSizeSlider" min="25" max="100" value="65" oninput="onCropSizeSlide(this.value)" />
+                <strong id="cropSizeVal">65%</strong>
+              </div>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" class="btn btn-rose btn-sm" onclick="applyCropAndAnalyze()" id="btnApplyCrop">✅ ক্রপ ও পরীক্ষা করুন</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="cancelCropper()" id="btnCancelCrop">✖ বাতিল</button>
+              </div>
+            </div>
+
+            <!-- Quick Crop / Reset Bar (appears whenever an image is loaded) -->
+            <div id="cropActionBar" class="crop-action-bar hidden">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openCropper()" id="btnOpenCrop">
+                ✂️ পাতা / দাগ ক্রপ করুন
+              </button>
+              <button type="button" class="btn btn-outline btn-sm hidden" onclick="resetOriginalCrop()" id="btnResetCrop">
+                ↩️ আসল ছবি
+              </button>
             </div>
             <div id="dropHint">
               <div style="font-size: 2rem; margin-bottom: 4px;">📸🌿</div>
@@ -463,6 +490,6 @@
     Disclaimer: AI decision-support tool; confirm major pesticide treatments with local DAE / SAAO or dial <strong>16123</strong>.
   </footer>
 
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>

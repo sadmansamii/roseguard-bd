@@ -5,12 +5,20 @@ let currentView = "farmer";
 let currentMode = "accurate"; // Default: Swin-Tiny INT8 (98.65%) for gallery/single-photo uploads; MobileNetV3-L for Live Camera Preview!
 let currentTau = 0.75;
 let currentBlob = null;
+let originalBlob = null;
+let isCropped = false;
 let currentFilename = "leaf.jpg";
 let lastResult = null;
 let samplesCache = [];
 let liveStream = null;
 let liveTimer = null;
 let liveBusy = false;
+
+// Interactive Cropper state (normalized [0..1] square/rect coordinates in image pixel space)
+let cropImg = null;
+let cropRect = { x: 0.15, y: 0.15, size: 0.65 }; // x, y in display canvas px; initialized on open
+let cropDragMode = null; // "move" | "nw" | "ne" | "sw" | "se"
+let cropDragStart = null;
 
 const UI_TEXT = {
   bn: {
@@ -27,6 +35,12 @@ const UI_TEXT = {
     btnLiveTxt: "লাইভ ক্যামেরা",
     btnCamTxt: "ছবি তুলুন",
     btnGalTxt: "গ্যালারি",
+    btnOpenCrop: "✂️ পাতা / দাগ ক্রপ করুন",
+    btnResetCrop: "↩️ আসল ছবি",
+    cropHintTxt: "✂️ বক্সটি টেনে পাতা বা রোগের দাগের ওপর বসান এবং সাইজ ছোট-বড় করুন",
+    cropSizeLbl: "🔍 ক্রপ সাইজ:",
+    btnApplyCrop: "✅ ক্রপ ও পরীক্ষা করুন",
+    btnCancelCrop: "✖ বাতিল",
     demoLabel: "🧪 অথবা সাথে সাথে পরীক্ষা করুন (আসল ৭ ক্লাস + বিরুলিয়া বাগানের ছবি):",
     modeLabel: "২. AI স্ক্রিনিং মোড বেছে নিন:",
     mFastTitle: "⚡ লাইভ প্রিভিউ মোড",
@@ -69,6 +83,12 @@ const UI_TEXT = {
     btnLiveTxt: "Live Camera",
     btnCamTxt: "Take Photo",
     btnGalTxt: "Gallery",
+    btnOpenCrop: "✂️ Crop Leaf / Spot",
+    btnResetCrop: "↩️ Original Photo",
+    cropHintTxt: "✂️ Drag the box onto a single leaf or lesion spot, or resize with corners / slider",
+    cropSizeLbl: "🔍 Crop Size:",
+    btnApplyCrop: "✅ Apply Crop & Diagnose",
+    btnCancelCrop: "✖ Cancel",
     demoLabel: "🧪 Or test instantly with real leaves (7 classes + Birulia outdoor field photos):",
     modeLabel: "2. Select AI Inference Mode:",
     mFastTitle: "⚡ Live Preview Mode",
@@ -157,15 +177,22 @@ function onTauChange(val) {
   }
 }
 
-function loadImageFile(fileObj, filename) {
+function loadImageFile(fileObj, filename, keepOriginal = false) {
   stopLiveCamera();
+  cancelCropper(true);
   currentBlob = fileObj;
+  if (!keepOriginal) {
+    originalBlob = fileObj;
+    isCropped = false;
+  }
   currentFilename = filename || fileObj.name || "leaf.jpg";
   const url = URL.createObjectURL(fileObj);
   document.getElementById("previewImg").src = url;
   document.getElementById("xaiBaseImg").src = url;
   document.getElementById("previewBox").classList.add("has-img");
   document.getElementById("dropHint").classList.add("hidden");
+  document.getElementById("cropActionBar").classList.remove("hidden");
+  document.getElementById("btnResetCrop").classList.toggle("hidden", !isCropped);
   document.getElementById("btnAnalyze").disabled = false;
   document.getElementById("quickXaiPanel").classList.add("hidden");
   // Gallery / single-photo uploads automatically upgrade from Live Preview (fast) to High-Accuracy Swin-Tiny INT8!
@@ -174,6 +201,211 @@ function loadImageFile(fileObj, filename) {
     document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "accurate"));
   }
   runDiagnosis();
+}
+
+/* ============================================================================
+   INTERACTIVE TOUCH + MOUSE LEAF / LESION CROPPER (Zero Dependencies)
+   ============================================================================ */
+function openCropper() {
+  const srcBlob = originalBlob || currentBlob;
+  if (!srcBlob) return;
+  const img = new Image();
+  img.onload = () => {
+    cropImg = img;
+    const canvas = document.getElementById("cropCanvas");
+    const maxW = Math.min(440, Math.max(240, document.getElementById("dropzone").clientWidth - 28));
+    const maxH = 300;
+    const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1.0);
+    canvas.width = Math.max(120, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(120, Math.round(img.naturalHeight * scale));
+
+    const minDim = Math.min(canvas.width, canvas.height);
+    const sz = Math.round(minDim * 0.65);
+    cropRect = {
+      x: Math.round((canvas.width - sz) / 2),
+      y: Math.round((canvas.height - sz) / 2),
+      size: sz,
+    };
+    document.getElementById("cropSizeSlider").value = 65;
+    document.getElementById("cropSizeVal").textContent = "65%";
+    document.getElementById("previewBox").classList.remove("has-img");
+    document.getElementById("cropActionBar").classList.add("hidden");
+    document.getElementById("cropperWrap").classList.remove("hidden");
+    drawCropper();
+  };
+  img.src = URL.createObjectURL(srcBlob);
+}
+
+function clampCropRect() {
+  const c = document.getElementById("cropCanvas");
+  const minDim = Math.min(c.width, c.height);
+  cropRect.size = Math.max(Math.round(minDim * 0.22), Math.min(minDim, Math.round(cropRect.size)));
+  cropRect.x = Math.max(0, Math.min(c.width - cropRect.size, Math.round(cropRect.x)));
+  cropRect.y = Math.max(0, Math.min(c.height - cropRect.size, Math.round(cropRect.y)));
+}
+
+function drawCropper() {
+  if (!cropImg) return;
+  const c = document.getElementById("cropCanvas");
+  const ctx = c.getContext("2d");
+  clampCropRect();
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.drawImage(cropImg, 0, 0, c.width, c.height);
+
+  // Dim outside crop square
+  ctx.fillStyle = "rgba(8, 22, 16, 0.58)";
+  ctx.fillRect(0, 0, c.width, cropRect.y);
+  ctx.fillRect(0, cropRect.y + cropRect.size, c.width, c.height - (cropRect.y + cropRect.size));
+  ctx.fillRect(0, cropRect.y, cropRect.x, cropRect.size);
+  ctx.fillRect(cropRect.x + cropRect.size, cropRect.y, c.width - (cropRect.x + cropRect.size), cropRect.size);
+
+  // Rule-of-thirds subtle grid inside crop box
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 2; i++) {
+    const gx = cropRect.x + (cropRect.size * i) / 3;
+    const gy = cropRect.y + (cropRect.size * i) / 3;
+    ctx.beginPath(); ctx.moveTo(gx, cropRect.y); ctx.lineTo(gx, cropRect.y + cropRect.size); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cropRect.x, gy); ctx.lineTo(cropRect.x + cropRect.size, gy); ctx.stroke();
+  }
+
+  // Bright emerald-white crop border + 4 touch-friendly corner handles
+  ctx.strokeStyle = "#4ade80";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(cropRect.x, cropRect.y, cropRect.size, cropRect.size);
+
+  const hs = 12;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#0f4c3a";
+  ctx.lineWidth = 2;
+  const corners = [
+    [cropRect.x, cropRect.y],
+    [cropRect.x + cropRect.size, cropRect.y],
+    [cropRect.x, cropRect.y + cropRect.size],
+    [cropRect.x + cropRect.size, cropRect.y + cropRect.size],
+  ];
+  corners.forEach(([cx, cy]) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, hs / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+}
+
+function onCropSizeSlide(pctVal) {
+  const pct = parseInt(pctVal, 10);
+  document.getElementById("cropSizeVal").textContent = `${pct}%`;
+  const c = document.getElementById("cropCanvas");
+  const minDim = Math.min(c.width, c.height);
+  const centerX = cropRect.x + cropRect.size / 2;
+  const centerY = cropRect.y + cropRect.size / 2;
+  cropRect.size = Math.round((minDim * pct) / 100);
+  cropRect.x = Math.round(centerX - cropRect.size / 2);
+  cropRect.y = Math.round(centerY - cropRect.size / 2);
+  drawCropper();
+}
+
+function cancelCropper(silent = false) {
+  document.getElementById("cropperWrap").classList.add("hidden");
+  if (!silent && currentBlob) {
+    document.getElementById("previewBox").classList.add("has-img");
+    document.getElementById("cropActionBar").classList.remove("hidden");
+  }
+}
+
+async function applyCropAndAnalyze() {
+  if (!cropImg) return;
+  const c = document.getElementById("cropCanvas");
+  const scaleX = cropImg.naturalWidth / c.width;
+  const scaleY = cropImg.naturalHeight / c.height;
+  const sx = Math.max(0, Math.round(cropRect.x * scaleX));
+  const sy = Math.max(0, Math.round(cropRect.y * scaleY));
+  const sw = Math.min(cropImg.naturalWidth - sx, Math.round(cropRect.size * scaleX));
+  const sh = Math.min(cropImg.naturalHeight - sy, Math.round(cropRect.size * scaleY));
+
+  const outSize = Math.max(224, Math.min(640, Math.max(sw, sh)));
+  const off = document.createElement("canvas");
+  off.width = outSize;
+  off.height = outSize;
+  off.getContext("2d").drawImage(cropImg, sx, sy, sw, sh, 0, 0, outSize, outSize);
+
+  const croppedBlob = await new Promise((res) => off.toBlob(res, "image/jpeg", 0.94));
+  isCropped = true;
+  loadImageFile(croppedBlob, "cropped_" + currentFilename.replace(/^cropped_/, ""), true);
+}
+
+function resetOriginalCrop() {
+  if (!originalBlob) return;
+  isCropped = false;
+  loadImageFile(originalBlob, currentFilename.replace(/^cropped_/, ""), false);
+}
+
+function initCropperEvents() {
+  const c = document.getElementById("cropCanvas");
+  if (!c) return;
+  const getPt = (e) => {
+    const r = c.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height };
+  };
+
+  c.addEventListener("pointerdown", (e) => {
+    if (!cropImg) return;
+    c.setPointerCapture(e.pointerId);
+    const p = getPt(e);
+    const hit = 20;
+    const dist = (ax, ay) => Math.hypot(p.x - ax, p.y - ay);
+    if (dist(cropRect.x, cropRect.y) < hit) cropDragMode = "nw";
+    else if (dist(cropRect.x + cropRect.size, cropRect.y) < hit) cropDragMode = "ne";
+    else if (dist(cropRect.x, cropRect.y + cropRect.size) < hit) cropDragMode = "sw";
+    else if (dist(cropRect.x + cropRect.size, cropRect.y + cropRect.size) < hit) cropDragMode = "se";
+    else if (p.x >= cropRect.x && p.x <= cropRect.x + cropRect.size && p.y >= cropRect.y && p.y <= cropRect.y + cropRect.size) {
+      cropDragMode = "move";
+    } else {
+      // Tap outside box -> recenter crop box right where the farmer tapped!
+      cropRect.x = p.x - cropRect.size / 2;
+      cropRect.y = p.y - cropRect.size / 2;
+      cropDragMode = "move";
+      drawCropper();
+    }
+    cropDragStart = { px: p.x, py: p.y, orig: { ...cropRect } };
+  });
+
+  c.addEventListener("pointermove", (e) => {
+    if (!cropDragMode || !cropDragStart) return;
+    const p = getPt(e);
+    const dx = p.x - cropDragStart.px;
+    const dy = p.y - cropDragStart.py;
+    const o = cropDragStart.orig;
+
+    if (cropDragMode === "move") {
+      cropRect.x = o.x + dx;
+      cropRect.y = o.y + dy;
+    } else if (cropDragMode === "se") {
+      cropRect.size = o.size + Math.max(dx, dy);
+    } else if (cropDragMode === "nw") {
+      const delta = Math.max(-dx, -dy);
+      cropRect.size = o.size + delta;
+      cropRect.x = o.x + (o.size - cropRect.size);
+      cropRect.y = o.y + (o.size - cropRect.size);
+    } else if (cropDragMode === "ne") {
+      const delta = Math.max(dx, -dy);
+      cropRect.size = o.size + delta;
+      cropRect.y = o.y + (o.size - cropRect.size);
+    } else if (cropDragMode === "sw") {
+      const delta = Math.max(-dx, dy);
+      cropRect.size = o.size + delta;
+      cropRect.x = o.x + (o.size - cropRect.size);
+    }
+    drawCropper();
+    const minDim = Math.min(c.width, c.height);
+    const pct = Math.round((cropRect.size / minDim) * 100);
+    document.getElementById("cropSizeSlider").value = pct;
+    document.getElementById("cropSizeVal").textContent = `${pct}%`;
+  });
+
+  const endDrag = () => { cropDragMode = null; cropDragStart = null; };
+  c.addEventListener("pointerup", endDrag);
+  c.addEventListener("pointercancel", endDrag);
 }
 
 /* Live Camera Preview Mode: Uses MobileNetV3-Large FP32 continuously, then locks frame for Swin-Tiny INT8 confirmation! */
@@ -191,6 +423,8 @@ async function startLiveCamera() {
     vid.srcObject = liveStream;
     document.getElementById("liveCamWrap").classList.remove("hidden");
     document.getElementById("previewBox").classList.remove("has-img");
+    document.getElementById("cropActionBar").classList.add("hidden");
+    document.getElementById("cropperWrap").classList.add("hidden");
     document.getElementById("dropHint").classList.add("hidden");
     // Switch indicator to MobileNetV3 Live Preview mode!
     currentMode = "fast";
@@ -785,4 +1019,5 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
 
   renderDiary();
+  initCropperEvents();
 });
