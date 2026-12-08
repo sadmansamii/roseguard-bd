@@ -36,7 +36,7 @@ MODEL_REGISTRY = {
         "size_mb": 13.22,
         "params_m": 3.47,
         "t_star": 1.418821,
-        "ood_max_logit_min": 3.80,
+        "ood_max_logit_min": 3.20,
         "realme_ms": 28.12,
         "realme_fps": 35.6,
         "internal_acc": 98.13,
@@ -52,7 +52,7 @@ MODEL_REGISTRY = {
         "size_mb": 29.85,
         "params_m": 27.92,
         "t_star": 2.060422,
-        "ood_max_logit_min": 4.50,
+        "ood_max_logit_min": 4.20,
         "realme_ms": 126.89,
         "realme_fps": 7.9,
         "internal_acc": 98.33,
@@ -68,7 +68,7 @@ MODEL_REGISTRY = {
         "size_mb": 27.33,
         "params_m": 28.22,
         "t_star": 1.425266,
-        "ood_max_logit_min": 3.30,
+        "ood_max_logit_min": 2.85,
         "realme_ms": 246.80,
         "realme_fps": 4.1,
         "internal_acc": 97.93,
@@ -84,7 +84,7 @@ MODEL_REGISTRY = {
         "size_mb": 23.60,
         "params_m": 24.56,
         "t_star": 1.902532,
-        "ood_max_logit_min": 4.20,
+        "ood_max_logit_min": 3.90,
         "realme_ms": 111.84,
         "realme_fps": 8.9,
         "internal_acc": 98.08,
@@ -280,29 +280,32 @@ def evaluate_ood_leaf_gate(quality: Dict, inference: Dict) -> Dict:
     Open-Set / Out-of-Distribution (OOD) Non-Leaf Gatekeeper combining:
       1. Botanical HSV chlorophyll/leaf chroma + artificial-hue screen/object detector
       2. Per-model Max-Logit & Energy-Based OOD score (Liu et al., NeurIPS 2020)
-    Prevents closed-set 7-class Softmax from assigning fake rose diseases to laptops,
-    screenshots, selfies, furniture, or non-plant photos!
+    Protects real handheld outdoor leaves (even with fingers/sky/clothes in background)
+    while cleanly blocking laptops, kittens, selfies, screenshots, and solid walls!
     """
     max_logit = float(inference.get("max_logit", 0.0))
-    ood_min = float(inference.get("ood_max_logit_min", 3.80))
+    ood_min = float(inference.get("ood_max_logit_min", 3.20))
     energy = float(inference.get("energy_score", max_logit))
     botanical = float(quality.get("foliage_pct", 0.0))
     true_green = float(quality.get("true_green_pct", 0.0))
     art_hue = float(quality.get("artificial_hue_pct", 0.0))
-    letterbox = float(quality.get("letterbox_black_pct", 0.0))
+    sharpness = float(quality.get("sharpness", 100.0))
 
     reasons_bn: List[str] = []
     reasons_en: List[str] = []
 
+    # Rule A: Zero genuine plant pigment (grey/skin/blue/UI/docs/pets without foliage)
     if botanical < 3.5:
         reasons_bn.append(f"ছবিতে কোনো গাছের পাতার সবুজ বা প্রাকৃতিক রঙ পাওয়া যায়নি ({botanical:.1f}%)।")
         reasons_en.append(f"No botanical leaf pigment detected ({botanical:.1f}% foliage chroma).")
 
-    if art_hue >= 6.0 and (true_green < 25.0 or max_logit < ood_min * 1.4):
+    # Rule B: Artificial non-plant spectrum ONLY when green leaf is NOT dominant (protects fingers/sky/clothes behind a real leaf!)
+    if art_hue >= 8.0 and true_green < 30.0:
         reasons_bn.append(f"কৃত্রিম নীল/বেগুনি/স্ক্রিন রঙ শনাক্ত হয়েছে ({art_hue:.1f}%) — এটি গোলাপ পাতা নয়।")
         reasons_en.append(f"Artificial non-plant colors detected ({art_hue:.1f}% blue/cyan/purple spectrum).")
 
-    if max_logit < ood_min and (true_green < 30.0 or art_hue >= 2.0 or letterbox >= 20.0):
+    # Rule C: Low OOD logit energy when green leaf is NOT dominant (blocks kittens, laptops, screenshots, faces)
+    if max_logit < ood_min and true_green < 30.0:
         reasons_bn.append(
             f"OOD এনার্জি স্কোর অনেক কম (Max-Logit {max_logit:.2f} < {ood_min:.2f}) — মডেল এটিকে গোলাপ পাতা হিসেবে চিনতে পারেনি।"
         )
@@ -310,7 +313,8 @@ def evaluate_ood_leaf_gate(quality: Dict, inference: Dict) -> Dict:
             f"Low OOD logit energy (Max-Logit {max_logit:.2f} < {ood_min:.2f}) — outside the 7-class rose leaf distribution."
         )
 
-    if max_logit < ood_min * 0.65:
+    # Rule D: Extreme low logit floor or flat textureless surface (catches green walls/screens without blocking real textured outdoor leaves)
+    if max_logit < ood_min * 0.55 or (sharpness < 12.0 and max_logit < ood_min):
         reasons_bn.append(
             f"অতি নিম্ন OOD ফিচার অ্যাক্টিভেশন ({max_logit:.2f}) — ছবিটি গোলাপ পাতার মতো নয়।"
         )
