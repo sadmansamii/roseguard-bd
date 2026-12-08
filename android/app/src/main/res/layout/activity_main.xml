@@ -6,80 +6,67 @@
     android:orientation="vertical"
     android:background="@color/bg_ivory">
 
-    <!-- Top Emerald Header -->
+    <!-- Minimalist Light Top Navigation Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/emerald_dark"
-        android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="10dp">
+        android:background="@color/surface_white"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="11dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@color/emerald_light"
+            android:gravity="center"
+            android:text="🌹"
+            android:textSize="17sp"
+            android:layout_marginEnd="9dp" />
+
+        <TextView
+            android:id="@+id/tvBrandTitle"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:text="RoseGuard BD"
+            android:textColor="@color/text_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🌹"
-                android:textSize="24sp"
-                android:layout_marginEnd="8dp" />
+        <TextView
+            android:id="@+id/tvOfflinePill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@color/safe_soft"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="4dp"
+            android:text="● Offline"
+            android:textColor="@color/safe"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            android:layout_marginEnd="8dp" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvBrandTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="গোলাপ-রক্ষক BD (অফলাইন)"
-                    android:textColor="@android:color/white"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvBrandSub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="১০০% অফলাইন ONNX AI • ইন্টারনেট ছাড়াই চলে"
-                    android:textColor="#CBE5D8"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLangToggle"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="10dp"
-                android:text="EN"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:backgroundTint="#1E6B52"
-                android:textColor="@android:color/white"
-                android:layout_marginEnd="6dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTopHotline"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="10dp"
-                android:text="📞 ১৬১২৩"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/rose"
-                android:textColor="@android:color/white" />
-        </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLangToggle"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="11dp"
+            android:text="বাংলা"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:cornerRadius="9dp"
+            app:strokeColor="@color/border_soft" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_soft" />
 
     <!-- Main Scrollable Content -->
     <ScrollView
@@ -93,29 +80,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="14dp">
 
-            <!-- Offline Status Strip -->
+            <!-- Clean Minimal Intro -->
             <TextView
-                android:id="@+id/tvOfflineBadge"
+                android:id="@+id/tvPageTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/emerald_light"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="7dp"
-                android:text="● ১০০% অফলাইন ONNX Runtime 1.32 • সাভার, বিরুলিয়া ও যশোরের গোলাপ চাষিদের জন্য"
-                android:textColor="@color/emerald_dark"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp" />
+                android:text="Rose Leaf Screening"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-            <!-- CARD 1: Capture / Crop / Model Selection -->
+            <TextView
+                android:id="@+id/tvPageSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Calibrated Top-3 ONNX Ensemble · 100% Offline"
+                android:textColor="@color/text_muted"
+                android:textSize="12.5sp"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="12dp" />
+
+            <!-- CARD 1: Clean Scan & Collapsible Options -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/surface_white"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="2dp"
+                app:cardElevation="1dp"
                 app:strokeColor="@color/border_soft"
                 app:strokeWidth="1dp"
                 android:layout_marginBottom="12dp">
@@ -126,22 +119,12 @@
                     android:orientation="vertical"
                     android:padding="14dp">
 
-                    <TextView
-                        android:id="@+id/tvStep1"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="১. গোলাপ পাতার ছবি তুলুন (☀️ হাতের ছায়ায়)"
-                        android:textColor="@color/emerald_dark"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="10dp" />
-
                     <!-- Image Preview -->
                     <ImageView
                         android:id="@+id/ivLeafPreview"
                         android:layout_width="match_parent"
-                        android:layout_height="230dp"
-                        android:background="#0F1F19"
+                        android:layout_height="220dp"
+                        android:background="#101D18"
                         android:contentDescription="Rose leaf preview"
                         android:scaleType="fitCenter"
                         android:visibility="gone"
@@ -153,8 +136,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:background="#0F1F19"
-                        android:padding="8dp"
+                        android:background="#0F1B16"
+                        android:padding="10dp"
                         android:visibility="gone"
                         android:layout_marginBottom="8dp">
 
@@ -162,8 +145,8 @@
                             android:id="@+id/tvCropHint"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="✂️ বক্সটি টেনে পাতা বা দাগের ওপর বসান"
-                            android:textColor="#B7EBD0"
+                            android:text="Drag box onto a single leaf or spot"
+                            android:textColor="#BFE3D1"
                             android:textSize="12sp"
                             android:gravity="center"
                             android:layout_marginBottom="6dp" />
@@ -171,7 +154,7 @@
                         <com.sadmansami.roseguardbd.CropOverlayView
                             android:id="@+id/cropOverlay"
                             android:layout_width="match_parent"
-                            android:layout_height="250dp" />
+                            android:layout_height="240dp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -181,11 +164,12 @@
                             android:layout_marginTop="6dp">
 
                             <TextView
+                                android:id="@+id/tvCropSizeLbl"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="🔍"
+                                android:text="Size"
                                 android:textColor="@android:color/white"
-                                android:textSize="14sp" />
+                                android:textSize="12sp" />
 
                             <SeekBar
                                 android:id="@+id/seekCropSize"
@@ -214,90 +198,104 @@
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnApplyCrop"
                                 android:layout_width="0dp"
-                                android:layout_height="44dp"
+                                android:layout_height="42dp"
                                 android:layout_weight="1"
-                                android:text="✅ ক্রপ ও পরীক্ষা"
+                                android:text="Apply Crop"
                                 android:textSize="13sp"
-                                app:backgroundTint="@color/rose"
+                                app:backgroundTint="@color/emerald"
+                                app:cornerRadius="9dp"
                                 android:layout_marginEnd="6dp" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCancelCrop"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
-                                android:layout_height="44dp"
-                                android:text="✖ বাতিল"
+                                android:layout_height="42dp"
+                                android:text="Cancel"
                                 android:textColor="@android:color/white"
+                                app:cornerRadius="9dp"
                                 app:strokeColor="#648B7B" />
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Crop / Reset Quick Row -->
+                    <!-- Quick Crop / Reset Row -->
                     <LinearLayout
                         android:id="@+id/layoutCropActions"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:visibility="gone"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="10dp">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnOpenCrop"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="42dp"
+                            android:layout_height="40dp"
                             android:layout_weight="1"
-                            android:text="✂️ পাতা / দাগ ক্রপ করুন"
+                            android:text="✂️ Crop Leaf"
                             android:textSize="12.5sp"
-                            android:textColor="@color/emerald_dark"
-                            app:strokeColor="@color/emerald" />
+                            android:textColor="@color/text_primary"
+                            app:cornerRadius="9dp"
+                            app:strokeColor="@color/border_soft" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnResetCrop"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="wrap_content"
-                            android:layout_height="42dp"
+                            android:layout_height="40dp"
                             android:layout_marginStart="6dp"
-                            android:text="↩️ আসল"
+                            android:text="↩️ Original"
                             android:textSize="12.5sp"
                             android:visibility="gone"
-                            android:textColor="@color/emerald_dark" />
+                            android:textColor="@color/text_primary"
+                            app:cornerRadius="9dp"
+                            app:strokeColor="@color/border_soft" />
                     </LinearLayout>
 
-                    <!-- Huge Farmer-Thumb Camera & Gallery Buttons -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnCamera"
+                    <!-- Clean 2-Button Capture Row -->
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:text="📷 ক্যামেরায় পাতার ছবি তুলুন"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="@color/emerald"
-                        app:cornerRadius="12dp"
-                        android:layout_marginBottom="8dp" />
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnGallery"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="46dp"
-                        android:text="🖼️ গ্যালারি থেকে ছবি দিন"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/emerald_dark"
-                        app:strokeColor="@color/emerald"
-                        app:cornerRadius="12dp" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCamera"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1.15"
+                            android:text="📷 Take Photo"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/emerald"
+                            app:cornerRadius="10dp"
+                            android:layout_marginEnd="8dp" />
 
-                    <!-- Offline Built-In Demo Leaves -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGallery"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:text="🖼️ Gallery"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            app:strokeColor="@color/border_soft"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+
+                    <!-- Compact Sample Strip -->
                     <TextView
                         android:id="@+id/tvDemoLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="🧪 অথবা অফলাইনে আসল ডেমো পাতা দিয়ে পরীক্ষা করুন:"
-                        android:textColor="@color/emerald_dark"
-                        android:textSize="12.5sp"
+                        android:text="TRY A SAMPLE"
+                        android:textColor="@color/text_muted"
+                        android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginTop="12dp"
+                        android:letterSpacing="0.06"
+                        android:layout_marginTop="14dp"
                         android:layout_marginBottom="6dp" />
 
                     <HorizontalScrollView
@@ -312,120 +310,134 @@
                             android:orientation="horizontal" />
                     </HorizontalScrollView>
 
-                    <!-- 4 Offline Modes (Top-3 Ensemble Default + 3 Single Pareto Models) -->
-                    <TextView
-                        android:id="@+id/tvModelLabel"
+                    <!-- Collapsible Model & Safety Gate Options (Hidden by default for clean UI!) -->
+                    <View
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="২. অফলাইন AI মডেল বেছে নিন:"
-                        android:textColor="@color/emerald_dark"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="6dp" />
+                        android:layout_height="1dp"
+                        android:background="@color/border_soft"
+                        android:layout_marginTop="12dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleSettings"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingHorizontal="2dp"
+                        android:text="⚙️ Model &amp; Threshold · Top-3 Ensemble · τ = 0.75  ▾"
+                        android:textColor="@color/text_muted"
+                        android:textSize="12sp" />
 
                     <LinearLayout
+                        android:id="@+id/layoutSettingsBody"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="6dp">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnModelEnsemble"
-                            android:layout_width="0dp"
-                            android:layout_height="46dp"
-                            android:layout_weight="1"
-                            android:paddingHorizontal="4dp"
-                            android:text="🏆 Top-3 (ডিফল্ট)"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="10dp"
-                            android:layout_marginEnd="6dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnModelSwin"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="46dp"
-                            android:layout_weight="1"
-                            android:paddingHorizontal="4dp"
-                            android:text="🎯 Swin"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="10dp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnModelConvNext"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="46dp"
-                            android:layout_weight="1"
-                            android:paddingHorizontal="4dp"
-                            android:text="☀️ ConvNeXt"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="10dp"
-                            android:layout_marginEnd="6dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnModelMobile"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="46dp"
-                            android:layout_weight="1"
-                            android:paddingHorizontal="4dp"
-                            android:text="⚡ MobileV3"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="10dp" />
-                    </LinearLayout>
-
-                    <!-- Tau Safety Gate Slider -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@color/surface_soft"
                         android:orientation="vertical"
-                        android:padding="10dp"
-                        android:layout_marginTop="10dp">
+                        android:visibility="gone"
+                        android:paddingTop="4dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="6dp">
 
-                            <TextView
-                                android:id="@+id/tvTauLabel"
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnModelEnsemble"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="42dp"
                                 android:layout_weight="1"
-                                android:text="🛡️ সেফটি অ্যাবস্টেনশন গেট (τ)"
-                                android:textColor="@color/text_primary"
+                                android:paddingHorizontal="4dp"
+                                android:text="🏆 Top-3"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                app:cornerRadius="9dp"
+                                android:layout_marginEnd="6dp" />
 
-                            <TextView
-                                android:id="@+id/tvTauValue"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0.75 (75%)"
-                                android:textColor="@color/rose"
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnModelSwin"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_weight="1"
+                                android:paddingHorizontal="4dp"
+                                android:text="🎯 Swin"
                                 android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                app:cornerRadius="9dp" />
                         </LinearLayout>
 
-                        <SeekBar
-                            android:id="@+id/seekTau"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:max="98"
-                            android:progress="75" />
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="8dp">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnModelConvNext"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_weight="1"
+                                android:paddingHorizontal="4dp"
+                                android:text="☀️ ConvNeXt"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                app:cornerRadius="9dp"
+                                android:layout_marginEnd="6dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnModelMobile"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_weight="1"
+                                android:paddingHorizontal="4dp"
+                                android:text="⚡ MobileV3"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                app:cornerRadius="9dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/surface_soft"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/tvTauLabel"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Safety Gate (τ)"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvTauValue"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="0.75 (75%)"
+                                    android:textColor="@color/emerald"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <SeekBar
+                                android:id="@+id/seekTau"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:max="98"
+                                android:progress="75" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <ProgressBar
@@ -435,18 +447,18 @@
                         android:layout_height="wrap_content"
                         android:indeterminate="true"
                         android:visibility="gone"
-                        android:layout_marginTop="8dp" />
+                        android:layout_marginTop="6dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CARD 2: Offline Diagnosis Result & Care Guide -->
+            <!-- CARD 2: Minimalist High-Signal Result Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardResult"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/surface_white"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="2dp"
+                app:cardElevation="1dp"
                 app:strokeColor="@color/border_soft"
                 app:strokeWidth="1dp"
                 android:visibility="gone"
@@ -458,18 +470,7 @@
                     android:orientation="vertical"
                     android:padding="14dp">
 
-                    <!-- Field Quality Strip -->
-                    <TextView
-                        android:id="@+id/tvQualitySummary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@color/surface_soft"
-                        android:padding="9dp"
-                        android:textColor="@color/emerald_dark"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="8dp" />
-
+                    <!-- Glare/Blur Warning (ONLY visible if an actual issue occurs) -->
                     <TextView
                         android:id="@+id/tvQualityWarnings"
                         android:layout_width="match_parent"
@@ -477,35 +478,51 @@
                         android:background="@color/amber_soft"
                         android:padding="9dp"
                         android:textColor="@color/amber"
-                        android:textSize="12.5sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
                         android:visibility="gone"
-                        android:layout_marginBottom="8dp" />
+                        android:layout_marginBottom="10dp" />
 
-                    <!-- Main Diagnosis Hero -->
+                    <!-- Clean Tinted Result Hero -->
                     <LinearLayout
                         android:id="@+id/layoutResultHero"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@color/rose_soft"
                         android:orientation="vertical"
-                        android:padding="13dp"
+                        android:padding="14dp"
                         android:layout_marginBottom="10dp">
 
-                        <TextView
-                            android:id="@+id/tvSafetyBadge"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:layout_marginBottom="4dp" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="6dp">
+
+                            <TextView
+                                android:id="@+id/tvSafetyBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvQuickMeta"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:textColor="@color/text_muted"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvDiseaseTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="@color/text_primary"
-                            android:textSize="20sp"
+                            android:textSize="21sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -516,141 +533,176 @@
                             android:textSize="12.5sp"
                             android:layout_marginTop="2dp" />
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginBottom="3dp">
+
+                            <TextView
+                                android:id="@+id/tvConfLabel"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Calibrated Confidence"
+                                android:textColor="@color/text_muted"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tvConfPct"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
                         <ProgressBar
                             android:id="@+id/barConfidence"
                             style="?android:attr/progressBarStyleHorizontal"
                             android:layout_width="match_parent"
-                            android:layout_height="12dp"
-                            android:max="100"
-                            android:layout_marginTop="10dp" />
-
-                        <TextView
-                            android:id="@+id/tvConfMetrics"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/text_muted"
-                            android:textSize="11.5sp"
-                            android:layout_marginTop="4dp" />
+                            android:layout_height="10dp"
+                            android:max="100" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSpeakVoice"
-                            android:layout_width="match_parent"
-                            android:layout_height="44dp"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
                             android:layout_marginTop="10dp"
-                            android:text="🔊 বাংলায় শুনুন (অফলাইন ভয়েস)"
-                            android:textSize="13.5sp"
+                            android:paddingHorizontal="12dp"
+                            android:text="🔊 Voice (বাংলা)"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp"
                             android:textStyle="bold"
-                            app:backgroundTint="@color/emerald"
-                            app:cornerRadius="10dp" />
+                            app:backgroundTint="@color/surface_white"
+                            app:cornerRadius="9dp"
+                            app:strokeColor="@color/border_soft" />
                     </LinearLayout>
 
-                    <!-- OOD / Abstain / Viral Alert -->
+                    <!-- Contextual Alert (Abstain / OOD / Viral / Glare) -->
                     <TextView
                         android:id="@+id/tvSpecialAlert"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:padding="11dp"
+                        android:padding="10dp"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- 1-Tap Crop Prompt right under Uncertain Alert -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCropFromAbstain"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:text="✂️ Crop Onto 1 Leaf &amp; Rescan"
+                        android:textColor="@color/emerald"
                         android:textSize="13sp"
                         android:textStyle="bold"
+                        app:cornerRadius="9dp"
+                        app:strokeColor="@color/emerald"
                         android:visibility="gone"
                         android:layout_marginBottom="10dp" />
 
-                    <!-- Farmer Advisory Section -->
+                    <!-- Concise 3-Step Care Advisory -->
                     <LinearLayout
                         android:id="@+id/layoutAdvisory"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tvStepsHeader"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="✅ এখনই করণীয় (বিনা খরচে প্রাথমিক ব্যবস্থা):"
-                            android:textColor="@color/emerald_dark"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="6dp">
 
-                        <TextView
-                            android:id="@+id/tvSpreadRisk"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/rose"
-                            android:textSize="12.5sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="2dp"
-                            android:layout_marginBottom="6dp" />
+                            <TextView
+                                android:id="@+id/tvStepsHeader"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Recommended Actions"
+                                android:textColor="@color/text_primary"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvSpreadRisk"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/rose"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvStepsBody"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:background="@color/surface_soft"
-                            android:padding="10dp"
                             android:textColor="@color/text_primary"
-                            android:textSize="13.5sp"
-                            android:lineSpacingExtra="4dp"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:id="@+id/tvDaeBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@color/emerald_light"
-                            android:padding="10dp"
-                            android:textColor="@color/emerald_dark"
                             android:textSize="13sp"
-                            android:lineSpacingExtra="3dp"
+                            android:lineSpacingExtra="5dp"
                             android:layout_marginBottom="10dp" />
 
-                        <!-- Save to Diary + Call 16123 -->
-                        <EditText
-                            android:id="@+id/etPlotName"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:background="@color/surface_soft"
-                            android:hint="বাগান / বেডের নাম (যেমন: বিরুলিয়া বেড-১)"
-                            android:paddingHorizontal="12dp"
-                            android:textSize="14sp"
-                            android:inputType="text"
-                            android:layout_marginBottom="8dp" />
-
+                        <!-- Quiet 1-Line Helpline + Save Strip -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnSaveDiary"
-                                android:layout_width="0dp"
-                                android:layout_height="44dp"
-                                android:layout_weight="1"
-                                android:text="📓 ডায়েরিতে সেভ"
-                                android:textSize="13sp"
-                                app:backgroundTint="@color/emerald"
-                                android:layout_marginEnd="6dp" />
+                            android:background="@color/surface_soft"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCallDae"
+                                style="@style/Widget.Material3.Button.TextButton"
                                 android:layout_width="0dp"
-                                android:layout_height="44dp"
+                                android:layout_height="36dp"
                                 android:layout_weight="1"
-                                android:text="📞 ১৬১২৩ কল"
-                                android:textSize="13sp"
-                                app:backgroundTint="@color/rose" />
+                                android:gravity="start|center_vertical"
+                                android:paddingHorizontal="2dp"
+                                android:text="🏛️ DAE Hotline: 16123"
+                                android:textColor="@color/emerald"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnSaveDiary"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="34dp"
+                                android:minWidth="0dp"
+                                android:paddingHorizontal="10dp"
+                                android:text="📓 Save"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/border_soft" />
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Collapsible 7-Class Probability Breakdown -->
+                    <!-- Collapsible Probabilities & 3-Model Votes -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/border_soft"
+                        android:layout_marginTop="10dp" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnToggleProbs"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="📊 ৭টি ক্লাসের প্রোবাবিলিটি দেখুন ▼"
-                        android:textColor="@color/emerald_dark"
-                        android:textSize="12.5sp"
-                        android:layout_marginTop="6dp" />
+                        android:layout_height="38dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingHorizontal="2dp"
+                        android:text="📊 Class Probabilities &amp; Model Votes  ▾"
+                        android:textColor="@color/text_muted"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvAllProbs"
@@ -660,85 +712,160 @@
                         android:padding="10dp"
                         android:fontFamily="monospace"
                         android:textColor="@color/text_primary"
-                        android:textSize="12sp"
+                        android:textSize="11.5sp"
                         android:visibility="gone" />
+
+                    <!-- Collapsible Quality & Calibration Details -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/border_soft"
+                        android:layout_marginTop="4dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleQuality"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingHorizontal="2dp"
+                        android:text="☀️ Image Quality &amp; Calibration Metrics  ▾"
+                        android:textColor="@color/text_muted"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutQualityBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@color/surface_soft"
+                        android:padding="10dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvQualitySummary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvConfMetrics"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11.5sp"
+                            android:layout_marginTop="4dp" />
+
+                        <TextView
+                            android:id="@+id/tvDaeBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/emerald_dark"
+                            android:textSize="12sp"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CARD 3: Offline Nursery Field Diary -->
+            <!-- CARD 3: Quiet Collapsible Field Scan Log -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/surface_white"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="2dp"
+                app:cardElevation="1dp"
                 app:strokeColor="@color/border_soft"
                 app:strokeWidth="1dp"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleDiary"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingHorizontal="2dp"
+                        android:text="📓 Field Scan Log (0)  ▾"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
+                        android:id="@+id/layoutDiaryBody"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="6dp">
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        android:paddingBottom="6dp">
 
                         <TextView
-                            android:id="@+id/tvDiaryTitle"
-                            android:layout_width="0dp"
+                            android:id="@+id/tvOutbreakAlert"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="📓 বাগানের অফলাইন ডায়েরি"
-                            android:textColor="@color/emerald_dark"
-                            android:textSize="14.5sp"
-                            android:textStyle="bold" />
+                            android:background="@color/danger_soft"
+                            android:padding="9dp"
+                            android:textColor="@color/danger"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            android:layout_marginBottom="8dp" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnClearDiary"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:text="মুছুন"
-                            android:textColor="@color/rose"
-                            android:textSize="12sp" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="8dp">
+
+                            <EditText
+                                android:id="@+id/etPlotName"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_weight="1"
+                                android:background="@color/surface_soft"
+                                android:hint="Plot / bed name (e.g. Bed-1)"
+                                android:paddingHorizontal="10dp"
+                                android:textSize="13sp"
+                                android:inputType="text"
+                                android:layout_marginEnd="6dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnClearDiary"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:text="Clear"
+                                android:textColor="@color/rose"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvDiaryBody"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="No scans saved yet."
+                            android:textColor="@color/text_muted"
+                            android:textSize="12.5sp"
+                            android:lineSpacingExtra="4dp" />
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvOutbreakAlert"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@color/danger_soft"
-                        android:padding="9dp"
-                        android:textColor="@color/danger"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold"
-                        android:visibility="gone"
-                        android:layout_marginBottom="6dp" />
-
-                    <TextView
-                        android:id="@+id/tvDiaryBody"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="এখনো কোনো স্ক্যান সংরক্ষিত নেই।"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12.5sp"
-                        android:lineSpacingExtra="4dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Exclusive Authorship Footer -->
+            <!-- Clean Minimal Footer -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:paddingVertical="10dp"
-                android:text="RoseGuard BD (Offline APK v1.1 • Top-3 Ensemble) — Designed &amp; Developed by Sadman Sami\nLead Researcher &amp; Principal System Developer • DIU CSE FYDP 2026\ngithub.com/sadmansamii/rose-leaf-disease-fydp"
+                android:paddingVertical="8dp"
+                android:text="RoseGuard BD v1.2 (Offline) · Developed by Sadman Sami (DIU CSE)"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
 

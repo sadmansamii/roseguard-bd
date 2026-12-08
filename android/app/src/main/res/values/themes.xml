@@ -5,7 +5,8 @@
         <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorSecondary">@color/rose</item>
         <item name="colorOnSecondary">@android:color/white</item>
-        <item name="android:statusBarColor">@color/emerald_dark</item>
+        <item name="android:statusBarColor">@color/surface_white</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowBackground">@color/bg_ivory</item>
     </style>
 </resources>

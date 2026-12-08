@@ -11,8 +11,8 @@ android {
         applicationId = "com.sadmansami.roseguardbd"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0-offline"
+        versionCode = 3
+        versionName = "1.2.0-offline"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
