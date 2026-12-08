@@ -163,8 +163,33 @@ body {
 
 .hero-badges {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.apk-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #0f4c3a 0%, #176b51 100%);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #0b3a2c;
+  box-shadow: 0 3px 10px rgba(15, 76, 58, 0.22);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+.apk-download-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #0b3a2c 0%, #125842 100%);
+  box-shadow: 0 5px 14px rgba(15, 76, 58, 0.28);
 }
 
 .badge {
@@ -743,6 +768,16 @@ footer a { color: var(--emerald); font-weight: 700; text-decoration: none; }
 
   .hero-badges {
     gap: 5px;
+    width: 100%;
+  }
+
+  .apk-download-btn {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 0.82rem;
+    min-height: 40px;
+    white-space: normal;
+    text-align: center;
   }
 
   .badge {
