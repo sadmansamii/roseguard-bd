@@ -341,11 +341,11 @@ def compute_xai_heatmap(img_rgb: Image.Image, target_idx: int = None) -> Dict:
         target_idx = int(np.argmax(base_probs))
     base_conf = float(base_probs[target_idx])
 
-    # 7x7 overlapping smooth Gaussian masks (49 passes @ ~7ms = ~0.35s!)
-    grid = 7
+    # 5x5 overlapping smooth Gaussian masks (25 passes -> 2x faster on Render free CPU while keeping silky bicubic resolution!)
+    grid = 5
     yy, xx = np.mgrid[0:224, 0:224].astype(np.float32)
-    centers = np.linspace(16.0, 208.0, grid)
-    sigma_mask = 26.0
+    centers = np.linspace(22.0, 202.0, grid)
+    sigma_mask = 32.0
     sal_grid = np.zeros((grid, grid), dtype=np.float32)
 
     for gi, cy in enumerate(centers):
