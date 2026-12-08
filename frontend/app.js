@@ -1,0 +1,637 @@
+/* RoseGuard BD — Interactive Bilingual Farmer + Beyond-Q1 Scientific Lab Frontend */
+
+let currentLang = "bn";
+let currentView = "farmer";
+let currentMode = "fast";
+let currentTau = 0.85;
+let currentBlob = null;
+let currentFilename = "leaf.jpg";
+let lastResult = null;
+let samplesCache = [];
+
+const UI_TEXT = {
+  bn: {
+    brandTitle: "গোলাপ-রক্ষক BD (RoseGuard)",
+    brandSub: "বাংলাদেশের গোলাপ চাষিদের জন্য ক্যালিব্রেটেড অন-ডিভাইস AI ডাক্তার",
+    btnViewFarmer: "👨‍🌾 কৃষক মোড",
+    btnViewLab: "🔬 গবেষক ল্যাব",
+    heroHeadline: "সাভার, বিরুলিয়া ও যশোরের গোলাপ বাগানের জন্য — লিকেজ-অডিটেড ও সেফটি-গেটেড AI স্ক্রিনিং",
+    heroNote: "অন-ডিভাইস ONNX Runtime 1.32 • ৪ ফ্যামিলির ৭ মডেল থেকে বাছাইকৃত সেরা প্যারেটো মডেল • কড়া রোদের ঝলকানি গার্ডসহ",
+    captureTitle: "১. গোলাপ পাতার ছবি দিন",
+    shadeTipBadge: "☀️ হাতের ছায়ায় তুলুন",
+    dropMainText: "পাতার ছবি তুলুন বা এখানে টেনে ছেড়ে দিন",
+    dropSubText: "একটি পাতা ফ্রেমের মাঝখানে স্পষ্ট করে রাখুন (JPG / PNG / RGBA সাপোর্টেড)",
+    btnCamTxt: "ক্যামেরায় তুলুন",
+    btnGalTxt: "গ্যালারি থেকে দিন",
+    demoLabel: "🧪 অথবা সাথে সাথে পরীক্ষা করুন (আসল ৭ ক্লাস + বিরুলিয়া বাগানের ছবি):",
+    modeLabel: "২. AI স্ক্রিনিং মোড বেছে নিন:",
+    mFastTitle: "⚡ দ্রুত স্ক্যান",
+    mAccTitle: "🎯 নিখুঁত পরীক্ষা",
+    mOutTitle: "☀️ খোলা বাগান",
+    mEnsTitle: "🏆 যৌথ সিদ্ধান্ত (Top-3)",
+    tauLabel: "🛡️ সেফটি অ্যাবস্টেনশন গেট (τ থ্রেশহোল্ড)",
+    btnAnalyzeTxt: "🔍 পাতা পরীক্ষা করুন",
+    diaryTitle: "📓 আমার গোলাপ বাগানের ডায়েরি (অফলাইন)",
+    btnClearDiary: "মুছুন",
+    emptyTitle: "রোগ পরীক্ষার ফলাফল এখানে দেখাবে",
+    emptyDesc: "বাম দিক থেকে আপনার বাগানের গোলাপ পাতার ছবি তুলুন অথবা নিচের যেকোনো আসল ডেমো পাতায় ট্যাপ করে সাথে সাথে পরীক্ষা দেখুন।",
+    qualTitle: "☀️ মাঠের ছবির মান ও রোদ পরীক্ষা (Field Quality Guard)",
+    qGlareLbl: "রোদের ঝলকানি",
+    qBlurLbl: "ফোকাস / শার্পনেস",
+    qLeafLbl: "সবুজ পাতা",
+    qSpeedLbl: "AI সময়",
+    btnVoice: "🔊 বাংলায় শুনুন",
+    btnQuickXAI: "🔬 কোথায় রোগ দেখল?",
+    confLabel: "ক্যালিব্রেটেড নিশ্চয়তা (T* Scaled)",
+    stepsTitle: "✅ এখনই করণীয় (বিনা খরচে প্রাথমিক ব্যবস্থা)",
+    daeTitle: "🏛️ DAE / কৃষি অফিস অনুমোদিত পরামর্শ:",
+    btnSaveDiary: "📓 ডায়েরিতে সেভ করুন",
+    btnCallDae: "📞 কৃষি কল সেন্টার (১৬১২৩)",
+    probSummary: "📊 ৭টি ক্লাসের সম্পূর্ণ ক্যালিব্রেটেড প্রোবাবিলিটি দেখুন",
+    quickXaiTitle: "🔬 AI পাতার কোন জায়গায় রোগ দেখেছে (Live XAI)",
+    xaiOpacityLbl: "হিটম্যাপ স্বচ্ছতা (Opacity):",
+  },
+  en: {
+    brandTitle: "RoseGuard BD",
+    brandSub: "Calibrated On-Device AI Rose Leaf Screening for Bangladesh",
+    btnViewFarmer: "👨‍🌾 Farmer Mode",
+    btnViewLab: "🔬 Researcher Lab",
+    heroHeadline: "Built for Savar, Birulia & Jashore Nurseries — Leakage-Audited & Safety-Gated AI Screening",
+    heroNote: "Native ONNX Runtime 1.32 • Pareto-Optimal Models from 7-Architecture Benchmark • Midday Sun Glare Guard",
+    captureTitle: "1. Capture or Upload Rose Leaf",
+    shadeTipBadge: "☀️ Shade leaf from direct sun",
+    dropMainText: "Take a photo or drag & drop a leaf image here",
+    dropSubText: "Keep one leaf centered in focus (JPG / PNG / transparent RGBA supported)",
+    btnCamTxt: "Open Camera",
+    btnGalTxt: "Upload Photo",
+    demoLabel: "🧪 Or test instantly with real leaves (7 classes + Birulia outdoor field photos):",
+    modeLabel: "2. Select AI Inference Mode:",
+    mFastTitle: "⚡ Fast Preview",
+    mAccTitle: "🎯 High Accuracy",
+    mOutTitle: "☀️ Outdoor Robust",
+    mEnsTitle: "🏆 Top-3 Ensemble",
+    tauLabel: "🛡️ Selective Abstention Safety Gate (τ)",
+    btnAnalyzeTxt: "🔍 Diagnose Rose Leaf",
+    diaryTitle: "📓 Offline Nursery Field Diary",
+    btnClearDiary: "Clear",
+    emptyTitle: "Diagnosis & Care Advisory Will Appear Here",
+    emptyDesc: "Capture a leaf photo on the left or tap any real sample leaf to run calibrated ONNX screening instantly.",
+    qualTitle: "☀️ Field Image Quality & Sun Glare Guard",
+    qGlareLbl: "Sun Glare",
+    qBlurLbl: "Sharpness",
+    qLeafLbl: "Leaf Area",
+    qSpeedLbl: "Latency",
+    btnVoice: "🔊 Listen (Bangla)",
+    btnQuickXAI: "🔬 Show Lesion XAI",
+    confLabel: "Calibrated Confidence (Temperature T*)",
+    stepsTitle: "✅ Immediate Non-Chemical Action Steps",
+    daeTitle: "🏛️ DAE / Agronomist-Aligned Guidance:",
+    btnSaveDiary: "📓 Save to Diary",
+    btnCallDae: "📞 Krishi Hotline (16123)",
+    probSummary: "📊 View All 7-Class Calibrated Probabilities",
+    quickXaiTitle: "🔬 Live Lesion Attention Heatmap (Gaussian σ=15 Saliency)",
+    xaiOpacityLbl: "Heatmap Opacity:",
+  },
+};
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.getElementById("btnLangBn").classList.toggle("active", lang === "bn");
+  document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
+  const dict = UI_TEXT[lang];
+  Object.entries(dict).forEach(([id, txt]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  });
+  renderSamples();
+  if (lastResult) renderDiagnosis(lastResult);
+  renderDiary();
+}
+
+function setView(view) {
+  currentView = view;
+  document.getElementById("btnViewFarmer").classList.toggle("active", view === "farmer");
+  document.getElementById("btnViewLab").classList.toggle("active", view === "lab");
+  document.getElementById("labSection").classList.toggle("hidden", view !== "lab");
+  if (view === "lab") {
+    loadAdaptationStats();
+    loadPaperMetrics();
+    loadModelStamps();
+    if (currentBlob) runCompareAll();
+  }
+}
+
+function setLabTab(tab) {
+  document.querySelectorAll(".lab-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  ["compare", "adapt", "paper", "stamps"].forEach((t) => {
+    document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+  });
+}
+
+function selectMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  if (currentBlob && lastResult) runDiagnosis();
+}
+
+function onTauChange(val) {
+  currentTau = parseFloat(val);
+  document.getElementById("tauVal").textContent = `${currentTau.toFixed(2)} (${Math.round(currentTau * 100)}%)`;
+  if (lastResult) {
+    const confRatio = lastResult.inference.calibrated_confidence / 100.0;
+    lastResult.safety_gate.tau = currentTau;
+    lastResult.safety_gate.abstain = confRatio < currentTau;
+    lastResult.safety_gate.decision_bn = lastResult.safety_gate.abstain
+      ? "⚠️ নিশ্চিত নই — ছায়ায় আবার ছবি তুলুন বা ১৬১২৩-এ কথা বলুন"
+      : "🟢 নিশ্চিত ডায়াগনোসিস";
+    lastResult.safety_gate.decision_en = lastResult.safety_gate.abstain
+      ? "UNCERTAIN (ABSTAIN) — Retake in shade or consult DAE agronomist (16123)"
+      : "CONFIDENT DIAGNOSIS";
+    renderDiagnosis(lastResult);
+  }
+}
+
+function loadImageFile(fileObj, filename) {
+  currentBlob = fileObj;
+  currentFilename = filename || fileObj.name || "leaf.jpg";
+  const url = URL.createObjectURL(fileObj);
+  document.getElementById("previewImg").src = url;
+  document.getElementById("xaiBaseImg").src = url;
+  document.getElementById("previewBox").classList.add("has-img");
+  document.getElementById("dropHint").classList.add("hidden");
+  document.getElementById("btnAnalyze").disabled = false;
+  document.getElementById("quickXaiPanel").classList.add("hidden");
+  runDiagnosis();
+}
+
+async function selectSample(sample) {
+  const res = await fetch(`/samples/${sample.file}`);
+  const blob = await res.blob();
+  loadImageFile(blob, sample.file);
+}
+
+function renderSamples() {
+  const strip = document.getElementById("samplesStrip");
+  strip.innerHTML = "";
+  samplesCache.forEach((s) => {
+    const div = document.createElement("button");
+    div.type = "button";
+    div.className = `sample-chip ${s.type === "field" ? "field" : ""}`;
+    div.innerHTML = `<img src="/samples/${s.file}" alt="${s.label}" loading="lazy" /><small>${
+      currentLang === "bn" ? s.label_bn : (s.type === "field" ? "☀️ " : "") + s.label
+    }</small>`;
+    div.onclick = () => selectSample(s);
+    strip.appendChild(div);
+  });
+}
+
+async function runDiagnosis() {
+  if (!currentBlob) return;
+  const btn = document.getElementById("btnAnalyze");
+  const txt = document.getElementById("btnAnalyzeTxt");
+  btn.disabled = true;
+  txt.innerHTML = `<span class="loader"></span> ${currentLang === "bn" ? "বিশ্লেষণ চলছে..." : "Screening leaf..."}`;
+
+  try {
+    const fd = new FormData();
+    fd.append("file", currentBlob, currentFilename);
+    fd.append("mode", currentMode);
+    fd.append("tau", currentTau.toFixed(2));
+    const res = await fetch("/api/predict", { method: "POST", body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    lastResult = await res.json();
+    renderDiagnosis(lastResult);
+    if (currentView === "lab") runCompareAll();
+  } catch (err) {
+    alert("Error running ONNX model: " + err.message);
+  } finally {
+    btn.disabled = false;
+    txt.textContent = UI_TEXT[currentLang].btnAnalyzeTxt;
+  }
+}
+
+function renderDiagnosis(data) {
+  document.getElementById("emptyResultCard").classList.add("hidden");
+  document.getElementById("resultCard").classList.remove("hidden");
+
+  const { quality, inference, safety_gate, advisory } = data;
+  const bn = currentLang === "bn";
+
+  // Quality strip
+  document.getElementById("sceneBadge").textContent = bn ? quality.scene_label_bn : quality.scene_label_en;
+  document.getElementById("qGlareVal").textContent = `${quality.glare_pct}%`;
+  document.getElementById("qBlurVal").textContent = quality.sharpness >= 55 ? `${quality.sharpness} ✓` : `${quality.sharpness} !`;
+  document.getElementById("qLeafVal").textContent = `${quality.foliage_pct}%`;
+  document.getElementById("qSpeedVal").textContent = `${inference.latency_ms} ms`;
+
+  const warnDiv = document.getElementById("qualityWarnings");
+  warnDiv.innerHTML = "";
+  const warns = bn ? quality.warnings_bn : quality.warnings_en;
+  warns.forEach((w) => {
+    const el = document.createElement("div");
+    el.className = "alert-box alert-warn";
+    el.textContent = w;
+    warnDiv.appendChild(el);
+  });
+
+  // Main Result Hero
+  const hero = document.getElementById("resultHero");
+  const isHealthy = inference.prediction === "Fresh Leaf";
+  hero.className = "result-hero " + (safety_gate.abstain ? "abstain" : isHealthy ? "healthy" : "disease");
+
+  const pill = document.getElementById("safetyPill");
+  pill.className = "badge " + (safety_gate.abstain ? "amber" : isHealthy ? "safe" : "rose");
+  pill.textContent = bn ? safety_gate.decision_bn : safety_gate.decision_en;
+
+  document.getElementById("predDiseaseName").textContent = bn ? advisory.name_bn : advisory.name_en;
+  document.getElementById("predPathogen").textContent = `${bn ? advisory.pathogen_bn : advisory.pathogen_en} • ${
+    bn ? inference.model_name_bn : inference.model_name
+  }`;
+
+  const conf = inference.calibrated_confidence;
+  document.getElementById("confValue").textContent = `${conf.toFixed(2)}%`;
+  const fill = document.getElementById("confBarFill");
+  fill.style.width = `${Math.min(100, conf)}%`;
+  fill.style.background = safety_gate.abstain ? "#d97706" : isHealthy ? "#15803d" : "#b83b5e";
+
+  document.getElementById("confMetaRow").innerHTML = `
+    <span>Raw: ${inference.raw_confidence.toFixed(2)}% → Calibrated (T*=${inference.t_star}): <b>${conf.toFixed(2)}%</b></span>
+    <span>Realme 10 Est: <b>${inference.realme_ms} ms</b></span>
+  `;
+
+  // Abstention box
+  const absBox = document.getElementById("abstainBox");
+  if (safety_gate.abstain) {
+    absBox.classList.remove("hidden");
+    absBox.innerHTML = bn
+      ? `⚠️ <strong>নিরাপত্তা গেট সক্রিয় (কনফিডেন্স ${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> ভুল করে অসুস্থ পাতাকে 'সুস্থ' বলা ঠেকাতে AI চূড়ান্ত সিদ্ধান্ত দেয়নি। পাতাটি হাতের ছায়ায় ধরে আবার স্পষ্ট ছবি তুলুন অথবা <strong>১৬১২৩</strong> কৃষি কল সেন্টারে কথা বলুন।`
+      : `⚠️ <strong>Selective Abstention Triggered (${conf.toFixed(1)}% &lt; τ=${Math.round(safety_gate.tau * 100)}%):</strong> To prevent dangerous false-healthy errors, the model abstains. Shade the leaf and retake, or consult DAE Hotline <strong>16123</strong>.`;
+  } else if (safety_gate.glare_fresh_caution) {
+    absBox.classList.remove("hidden");
+    absBox.innerHTML = bn
+      ? `☀️ <strong>কড়া রোদ সতর্কতা:</strong> খোলা রোদের ঝলকানিতে পাউডারি মিলডিউ অনেক সময় সুস্থ পাতার মতো দেখায়। নিশ্চিত হতে হাতের ছায়ায় আরেকবার স্ক্যান করুন।`
+      : `☀️ <strong>Midday Glare Caution:</strong> Thin white Powdery Mildew can look like sun glare on healthy leaves outdoors. Shade the leaf and rescan to confirm.`;
+  } else {
+    absBox.classList.add("hidden");
+  }
+
+  // Viral no-fungicide alert on Rose Mosaic
+  const viralBox = document.getElementById("viralBox");
+  if (inference.prediction === "Rose Mosaic") {
+    viralBox.classList.remove("hidden");
+    viralBox.innerHTML = bn
+      ? "🚫 <strong>টাকা বাঁচান — কোনো ছত্রাকনাশক স্প্রে করবেন না!</strong> রোজ মোজাইক একটি ভাইরাস রোগ; কোনো স্প্রে দিয়ে ভাইরাস সারে না।"
+      : "🚫 <strong>Save Your Money — Do NOT Spray Fungicides!</strong> Rose Mosaic is viral and cannot be cured by chemical sprays.";
+  } else {
+    viralBox.classList.add("hidden");
+  }
+
+  // Care Advisory
+  document.getElementById("spreadRiskText").textContent = bn ? advisory.spread_risk_bn : advisory.spread_risk_en;
+  const list = document.getElementById("careStepsList");
+  list.innerHTML = "";
+  (bn ? advisory.immediate_steps_bn : advisory.immediate_steps_en).forEach((step, idx) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="care-num">${idx + 1}</span><span>${step}</span>`;
+    list.appendChild(li);
+  });
+  document.getElementById("daeGuidanceText").textContent = bn ? advisory.dae_guidance_bn : advisory.dae_guidance_en;
+  document.getElementById("chemWarnText").textContent = "🛡️ " + (bn ? advisory.chemical_warning_bn : advisory.chemical_warning_en);
+
+  // Sync Adaptation dropdown default
+  const adaptSel = document.getElementById("adaptLabel");
+  if (adaptSel) adaptSel.value = inference.prediction;
+
+  // 7-class probability bars
+  const pBox = document.getElementById("probBarsContainer");
+  pBox.innerHTML = "";
+  const entries = Object.entries(inference.calibrated_probs).sort((a, b) => b[1] - a[1]);
+  entries.forEach(([cls, pct]) => {
+    const isTop = cls === inference.prediction;
+    const row = document.createElement("div");
+    row.className = "prob-row";
+    row.innerHTML = `
+      <span style="font-weight:${isTop ? 700 : 500};">${cls}</span>
+      <div class="bar-track" style="height:8px;"><div class="bar-fill" style="width:${pct}%; background:${isTop ? "var(--emerald)" : "#9cb8a8"};"></div></div>
+      <strong style="text-align:right;">${pct.toFixed(1)}%</strong>
+    `;
+    pBox.appendChild(row);
+  });
+}
+
+function speakBangla() {
+  if (!lastResult) return;
+  if (!("speechSynthesis" in window)) {
+    alert("Your browser does not support voice synthesis.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const text = lastResult.safety_gate.abstain
+    ? "সতর্কতা! মডেলটি এই ছবিতে পুরোপুরি নিশ্চিত হতে পারেনি। অনুগ্রহ করে পাতাটি হাতের ছায়ায় ধরে আবার স্পষ্ট করে ছবি তুলুন, অথবা ১৬১২৩ কৃষি কল সেন্টারে যোগাযোগ করুন।"
+    : lastResult.advisory.voice_bn;
+  const utter = new SpeechSynthesisUtterance(text);
+  const voices = window.speechSynthesis.getVoices();
+  const bnVoice = voices.find((v) => v.lang.toLowerCase().startsWith("bn"));
+  if (bnVoice) utter.voice = bnVoice;
+  utter.lang = bnVoice ? bnVoice.lang : "bn-BD";
+  utter.rate = 0.96;
+  window.speechSynthesis.speak(utter);
+}
+
+async function loadLiveXAI() {
+  if (!currentBlob) return;
+  const btn = document.getElementById("btnQuickXAI");
+  const oldTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ XAI...";
+  try {
+    const fd = new FormData();
+    fd.append("file", currentBlob, currentFilename);
+    if (lastResult) fd.append("target_class", lastResult.inference.prediction);
+    const res = await fetch("/api/explain", { method: "POST", body: fd });
+    const xai = await res.json();
+    document.getElementById("quickXaiPanel").classList.remove("hidden");
+    document.getElementById("xaiOverlayImg").src = xai.overlay_png;
+    document.getElementById("quickXaiMeta").textContent = `${xai.compute_ms} ms • σ=15 Blur`;
+    document.getElementById("xaiDelDrop").textContent = `-${xai.top20_deletion_drop_pct}%`;
+    document.getElementById("xaiBorderE").textContent = `${xai.outer_10pct_border_energy_pct}%`;
+    document.getElementById("xaiCornerE").textContent = `${xai.top_left_corner_energy_pct}%`;
+    document.getElementById("xaiExplainText").textContent =
+      currentLang === "bn"
+        ? `লাল-হলুদ অংশগুলো দেখে AI '${xai.target_class}' শনাক্ত করেছে। এই ২০% জায়গা ঝাপসা করলে কনফিডেন্স ${xai.base_confidence_pct}% থেকে কমে ${xai.after_top20_deletion_pct}% হয় (প্রকৃত রোগের দাগে ফোকাসের প্রমাণ!)।`
+        : `Warm red/yellow regions drove the '${xai.target_class}' prediction. Blurring those top 20% pixels drops confidence from ${xai.base_confidence_pct}% to ${xai.after_top20_deletion_pct}% (live deletion faithfulness proof).`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldTxt;
+  }
+}
+
+async function runCompareAll() {
+  if (!currentBlob) return;
+  const btn = document.getElementById("btnCompareAll");
+  btn.disabled = true;
+  btn.textContent = "⏳ Running 4 Models + Ensemble...";
+  try {
+    const fd = new FormData();
+    fd.append("file", currentBlob, currentFilename);
+    fd.append("tau", currentTau.toFixed(2));
+    const res = await fetch("/api/compare", { method: "POST", body: fd });
+    const data = await res.json();
+
+    const cons = document.getElementById("compareConsensus");
+    cons.classList.remove("hidden");
+    cons.className = "alert-box " + (data.consensus.agree >= 3 ? "alert-safe" : "alert-warn");
+    cons.innerHTML = `<strong>Cross-Family Consensus (${data.consensus.agree}/${data.consensus.total} architectures agree):</strong> ${data.consensus.label} (${data.consensus.label_bn})`;
+
+    const tbody = document.getElementById("compareTableBody");
+    tbody.innerHTML = "";
+    data.models.forEach((m) => {
+      const tr = document.createElement("tr");
+      if (m.model_id === "ensemble") tr.style.background = "#edf7f2";
+      tr.innerHTML = `
+        <td><strong>${m.model_name}</strong></td>
+        <td>${m.family}</td>
+        <td>${m.size_mb} MB</td>
+        <td><b>${m.latency_ms} ms</b></td>
+        <td>${m.realme_ms} ms</td>
+        <td><strong>${m.prediction}</strong></td>
+        <td>${m.raw_confidence.toFixed(2)}%</td>
+        <td><b>${m.calibrated_confidence.toFixed(2)}%</b></td>
+        <td><span class="badge ${m.abstain ? "amber" : "safe"}">${m.abstain ? "ABSTAIN" : "PASS"}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ Run All 5 Live on Current Leaf";
+  }
+}
+
+/* Offline Field Diary (localStorage) + Automatic Outbreak Alert */
+function getDiary() {
+  try { return JSON.parse(localStorage.getItem("roseguard_diary_v1") || "[]"); } catch { return []; }
+}
+
+function saveToDiary() {
+  if (!lastResult) return;
+  const plot = document.getElementById("plotNameInput").value.trim() || (currentLang === "bn" ? "বিরুলিয়া বেড-১" : "Birulia Bed-1");
+  const list = getDiary();
+  list.unshift({
+    ts: new Date().toLocaleString(),
+    plot,
+    disease: lastResult.inference.prediction,
+    disease_bn: lastResult.advisory.name_bn,
+    conf: lastResult.inference.calibrated_confidence,
+    abstain: lastResult.safety_gate.abstain,
+  });
+  localStorage.setItem("roseguard_diary_v1", JSON.stringify(list.slice(0, 30)));
+  renderDiary();
+}
+
+function clearDiary() {
+  localStorage.removeItem("roseguard_diary_v1");
+  renderDiary();
+}
+
+function renderDiary() {
+  const list = getDiary();
+  const box = document.getElementById("diaryList");
+  const alertEl = document.getElementById("outbreakAlert");
+  if (!list.length) {
+    alertEl.classList.add("hidden");
+    box.textContent =
+      currentLang === "bn"
+        ? "এখনো কোনো স্ক্যান সংরক্ষণ করা হয়নি। রোগ শনাক্ত করার পর “ডায়েরিতে সেভ করুন” চাপুন।"
+        : "No field scans logged yet. Run a diagnosis and click 'Save to Diary'.";
+    return;
+  }
+
+  // Check outbreak alert: >=2 contagious fungal cases in same plot!
+  const fungal = new Set(["Black Spot", "Downy Mildew", "Powdery Mildew", "Rose Rust"]);
+  const plotCounts = {};
+  list.forEach((item) => {
+    if (fungal.has(item.disease) && !item.abstain) {
+      plotCounts[item.plot] = (plotCounts[item.plot] || 0) + 1;
+    }
+  });
+  const hotPlot = Object.entries(plotCounts).find(([, c]) => c >= 2);
+  if (hotPlot) {
+    alertEl.classList.remove("hidden");
+    alertEl.innerHTML =
+      currentLang === "bn"
+        ? `🚨 <strong>বাগান ছড়িয়ে পড়ার সতর্কতা!</strong> "${hotPlot[0]}"-এ ${hotPlot[1]}টি ছত্রাকজনিত পাতা ধরা পড়েছে — আজই পুরো বেড পরীক্ষা করুন ও ১৬১২৩-এ পরামর্শ নিন!`
+        : `🚨 <strong>Nursery Outbreak Alert:</strong> ${hotPlot[1]} contagious fungal cases logged in "${hotPlot[0]}" — scout the entire bed today!`;
+  } else {
+    alertEl.classList.add("hidden");
+  }
+
+  box.innerHTML = list
+    .map(
+      (item) => `
+      <div class="diary-item">
+        <div>
+          <strong>${currentLang === "bn" ? item.disease_bn : item.disease}</strong>
+          <div style="font-size:0.74rem; color:var(--muted);">📍 ${item.plot} • ${item.ts}</div>
+        </div>
+        <span class="badge ${item.abstain ? "amber" : item.disease === "Fresh Leaf" ? "safe" : "rose"}">
+          ${item.abstain ? "ABSTAIN" : item.conf.toFixed(1) + "%"}
+        </span>
+      </div>`
+    )
+    .join("");
+}
+
+/* Cross-Site Adaptation Collector */
+async function submitAdaptationSample() {
+  if (!currentBlob) {
+    alert("Please upload or select a rose leaf image first.");
+    return;
+  }
+  const fd = new FormData();
+  fd.append("file", currentBlob, currentFilename);
+  fd.append("confirmed_label", document.getElementById("adaptLabel").value);
+  fd.append("predicted_label", lastResult ? lastResult.inference.prediction : "");
+  fd.append("nursery_location", document.getElementById("adaptSite").value);
+  fd.append("notes", document.getElementById("adaptNotes").value);
+
+  const res = await fetch("/api/feedback", { method: "POST", body: fd });
+  const data = await res.json();
+  const msg = document.getElementById("adaptFeedbackMsg");
+  msg.style.color = data.status === "saved" ? "var(--safe)" : "var(--amber)";
+  msg.textContent = currentLang === "bn" ? data.message_bn : data.message_en;
+  renderAdaptationStats(data.stats);
+}
+
+async function loadAdaptationStats() {
+  const res = await fetch("/api/feedback/stats");
+  renderAdaptationStats(await res.json());
+}
+
+function renderAdaptationStats(stats) {
+  const pct20 = Math.min(100, (stats.total_queued / stats.targets.tier_20pct_recommended) * 100);
+  document.getElementById("adaptStatsBox").innerHTML = `
+    <div style="margin-bottom:8px;">
+      <strong>Collected Unique Field Leaves (SHA-256 Verified):</strong>
+      <span style="font-size:1.15rem; color:var(--emerald-dark); font-weight:800;"> ${stats.total_queued} / ${stats.targets.tier_20pct_recommended}</span>
+    </div>
+    <div class="bar-track" style="margin-bottom:6px;"><div class="bar-fill" style="width:${pct20}%; background:var(--emerald);"></div></div>
+    <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
+      Milestones: 5% = 155 (FH% warning) • 10% = 312 • <strong>20% = 629 (Recommended + 420 Replay Buffer)</strong>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      ${Object.entries(stats.by_class)
+        .map(([k, v]) => `<span class="badge">${k}: ${v}</span>`)
+        .join("")}
+    </div>
+  `;
+}
+
+/* Paper Telemetry Charts */
+let paperLoaded = false;
+async function loadPaperMetrics() {
+  if (paperLoaded) return;
+  paperLoaded = true;
+  const res = await fetch("/api/paper-metrics");
+  const pm = await res.json();
+
+  const accEl = document.getElementById("chartAccuracy");
+  accEl.innerHTML = pm.models_benchmark
+    .map(
+      (m) => `
+    <div class="chart-row">
+      <div><strong>${m.name}</strong><div style="font-size:0.68rem; color:var(--muted);">${m.forgetting} pp forget</div></div>
+      <div class="multi-bar">
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${m.internal}%; background:#0F4C3A;"></div><span>${m.internal}%</span></div>
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${m.ext284}%; background:#B83B5E;"></div><span>${m.ext284}%</span></div>
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${m.extc2_20pct}%; background:#2563EB;"></div><span>${m.extc2_20pct}%</span></div>
+      </div>
+    </div>`
+    )
+    .join("");
+
+  const latEl = document.getElementById("chartLatency");
+  latEl.innerHTML = pm.models_benchmark
+    .filter((m) => m.fp32_ms !== null)
+    .map((m) => {
+      const w1 = (m.fp32_ms / 260) * 100;
+      const w2 = (m.int8_ms / 260) * 100;
+      const faster = m.int8_ms < m.fp32_ms;
+      return `
+      <div class="chart-row">
+        <div><strong>${m.name}</strong><div style="font-size:0.68rem; color:${faster ? "var(--safe)" : "var(--danger)"};">${
+        faster ? (m.fp32_ms / m.int8_ms).toFixed(2) + "× faster" : (m.int8_ms / m.fp32_ms).toFixed(2) + "× slower"
+      }</div></div>
+        <div class="multi-bar">
+          <div class="mini-bar-wrap"><div class="mini-bar" style="width:${w1}%; background:#0F4C3A;"></div><span>${m.fp32_ms} ms</span></div>
+          <div class="mini-bar-wrap"><div class="mini-bar" style="width:${w2}%; background:#D97706;"></div><span>${m.int8_ms} ms</span></div>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+let stampsLoaded = false;
+async function loadModelStamps() {
+  if (stampsLoaded) return;
+  stampsLoaded = true;
+  const res = await fetch("/api/model-stamps");
+  const stamps = await res.json();
+  document.getElementById("stampsContainer").innerHTML = stamps
+    .map(
+      (s) => `
+    <div style="background:var(--surface-soft); border-radius:11px; padding:11px 13px; margin-bottom:10px; font-size:0.8rem;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <strong>🔐 ${s.file} (${s.size_mb} MB)</strong>
+        <span class="badge safe">SHA-256: ${s.sha256_short}...</span>
+      </div>
+      <div style="color:var(--emerald-dark); margin-top:4px;"><b>Domain:</b> ${s.domain}</div>
+      <div style="margin-top:2px;"><b>DocString:</b> ${s.doc_string}</div>
+    </div>`
+    )
+    .join("");
+}
+
+/* Init & Event Listeners */
+window.addEventListener("DOMContentLoaded", async () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+  const dz = document.getElementById("dropzone");
+  ["dragenter", "dragover"].forEach((ev) =>
+    dz.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dz.classList.add("dragover");
+    })
+  );
+  ["dragleave", "drop"].forEach((ev) =>
+    dz.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+    })
+  );
+  dz.addEventListener("drop", (e) => {
+    const f = e.dataTransfer.files[0];
+    if (f) loadImageFile(f, f.name);
+  });
+
+  ["cameraInput", "galleryInput"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f) loadImageFile(f, f.name);
+    });
+  });
+
+  try {
+    const [hRes, sRes] = await Promise.all([fetch("/api/health"), fetch("/api/samples")]);
+    const h = await hRes.json();
+    document.getElementById("ortStatusBadge").textContent = `● ONNX Runtime ${h.ort_version} Live`;
+    samplesCache = await sRes.json();
+    renderSamples();
+  } catch (e) {
+    document.getElementById("ortStatusBadge").textContent = "● Offline Cache";
+  }
+
+  renderDiary();
+});

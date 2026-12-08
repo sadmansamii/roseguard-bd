@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+START_ROSEGUARD_BD.bat
+adaptation_queue/

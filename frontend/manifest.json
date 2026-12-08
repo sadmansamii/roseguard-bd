@@ -1,0 +1,17 @@
+{
+  "name": "RoseGuard BD — গোলাপ-রক্ষক AI",
+  "short_name": "RoseGuard BD",
+  "description": "Offline-ready, calibrated multi-architecture rose leaf disease screening built for Bangladeshi farmers (DIU CSE FYDP 2026).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F7F3",
+  "theme_color": "#0F4C3A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230F4C3A'/%3E%3Ccircle cx='96' cy='86' r='44' fill='%23B83B5E'/%3E%3Cpath d='M96 130 C96 155 72 162 56 150 C74 146 84 138 96 130 Z' fill='%234ADE80'/%3E%3Cpath d='M96 130 C96 155 120 162 136 150 C118 146 108 138 96 130 Z' fill='%2322C55E'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

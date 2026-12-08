@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F4C3A" />
+  <title>RoseGuard BD — গোলাপ-রক্ষক AI | Beyond-Q1 Rose Leaf Screening</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌹</div>
+        <div>
+          <h1 id="brandTitle">গোলাপ-রক্ষক BD (RoseGuard)</h1>
+          <p id="brandSub">বাংলাদেশের গোলাপ চাষিদের জন্য ক্যালিব্রেটেড অন-ডিভাইস AI ডাক্তার</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="pill-switch" role="tablist" aria-label="View Mode">
+          <button id="btnViewFarmer" class="active" onclick="setView('farmer')">👨‍🌾 কৃষক মোড</button>
+          <button id="btnViewLab" onclick="setView('lab')">🔬 গবেষক ল্যাব</button>
+        </div>
+
+        <div class="pill-switch" role="tablist" aria-label="Language">
+          <button id="btnLangBn" class="active" onclick="setLang('bn')">বাংলা</button>
+          <button id="btnLangEn" onclick="setLang('en')">EN</button>
+        </div>
+
+        <a class="hotline-chip" href="tel:16123" title="Bangladesh Krishi Call Center">📞 ১৬১২৩</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Credibility Strip -->
+    <section class="hero-strip">
+      <div>
+        <strong id="heroHeadline" style="color: var(--emerald-dark); font-size: 0.96rem;">
+          সাভার, বিরুলিয়া ও যশোরের গোলাপ বাগানের জন্য — লিকেজ-অডিটেড ও সেফটি-গেটেড AI স্ক্রিনিং
+        </strong>
+        <div id="heroNote" style="font-size: 0.8rem; color: var(--muted);">
+          অন-ডিভাইস ONNX Runtime 1.32 • ৪ ফ্যামিলির ৭ মডেল থেকে বাছাইকৃত সেরা প্যারেটো মডেল • কড়া রোদের ঝলকানি গার্ডসহ
+        </div>
+      </div>
+      <div class="hero-badges">
+        <span class="badge safe" id="ortStatusBadge">● ONNX Engine Ready</span>
+        <span class="badge">98.33% Internal • 98.60% Top-3</span>
+        <span class="badge rose">FH% 1.99% @ τ=0.95</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SHARED TOP WORKSPACE: CAMERA/UPLOAD + LIVE DIAGNOSIS             -->
+    <!-- ================================================================ -->
+    <section class="grid-2">
+      <!-- LEFT COLUMN: Capture / Upload / Model Selection -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <h2 id="captureTitle">১. গোলাপ পাতার ছবি দিন</h2>
+            <span class="badge amber" id="shadeTipBadge">☀️ হাতের ছায়ায় তুলুন</span>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <div id="previewBox" class="preview-box">
+              <img id="previewImg" alt="Uploaded rose leaf preview" />
+            </div>
+            <div id="dropHint">
+              <div style="font-size: 2rem; margin-bottom: 4px;">📸🌿</div>
+              <strong id="dropMainText">পাতার ছবি তুলুন বা এখানে টেনে ছেড়ে দিন</strong>
+              <p id="dropSubText" style="font-size: 0.8rem; color: var(--muted); margin-top: 3px;">
+                একটি পাতা ফ্রেমের মাঝখানে স্পষ্ট করে রাখুন (JPG / PNG / RGBA সাপোর্টেড)
+              </p>
+            </div>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+            <input type="file" id="galleryInput" accept="image/*" class="hidden" />
+            <div class="camera-actions">
+              <button type="button" class="btn btn-primary" onclick="document.getElementById('cameraInput').click()">
+                <span>📷</span> <span id="btnCamTxt">ক্যামেরায় তুলুন</span>
+              </button>
+              <button type="button" class="btn btn-outline" onclick="document.getElementById('galleryInput').click()">
+                <span>🖼️</span> <span id="btnGalTxt">গ্যালারি থেকে দিন</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Demo Sample Leaves -->
+          <div style="margin-top: 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong id="demoLabel" style="font-size: 0.82rem; color: var(--emerald-dark);">
+                🧪 অথবা সাথে সাথে পরীক্ষা করুন (আসল ৭ ক্লাস + বিরুলিয়া বাগানের ছবি):
+              </strong>
+            </div>
+            <div id="samplesStrip" class="samples-strip"></div>
+          </div>
+
+          <!-- Model Mode Picker -->
+          <div style="margin-top: 12px;">
+            <strong id="modeLabel" style="font-size: 0.84rem; color: var(--emerald-dark);">
+              ২. AI স্ক্রিনিং মোড বেছে নিন:
+            </strong>
+            <div class="mode-grid">
+              <button type="button" class="mode-btn active" data-mode="fast" onclick="selectMode('fast')">
+                <strong id="mFastTitle">⚡ দ্রুত স্ক্যান</strong>
+                <span id="mFastSub">MobileNetV3 FP32 • 13 MB • 28 ms</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="accurate" onclick="selectMode('accurate')">
+                <strong id="mAccTitle">🎯 নিখুঁত পরীক্ষা</strong>
+                <span id="mAccSub">Swin-Tiny INT8 • 98.65% acc</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="outdoor" onclick="selectMode('outdoor')">
+                <strong id="mOutTitle">☀️ খোলা বাগান</strong>
+                <span id="mOutSub">ConvNeXt-Tiny INT8 • 89.5% adapt</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="ensemble" onclick="selectMode('ensemble')">
+                <strong id="mEnsTitle">🏆 যৌথ সিদ্ধান্ত (Top-3)</strong>
+                <span id="mEnsSub">Swin + ConvNeXt + ResNet • 98.60%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Safety Gate Slider (subtle in Farmer Mode, prominent in Lab) -->
+          <div style="background: var(--surface-soft); padding: 10px 12px; border-radius: 11px; margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+              <span id="tauLabel">🛡️ সেফটি অ্যাবস্টেনশন গেট (τ থ্রেশহোল্ড)</span>
+              <span id="tauVal" style="color: var(--rose);">0.85 (85%)</span>
+            </div>
+            <input type="range" id="tauSlider" min="0.00" max="0.98" step="0.01" value="0.85" oninput="onTauChange(this.value)" />
+            <div style="display:flex; justify-content:space-between; font-size:0.71rem; color: var(--muted);">
+              <span>0.00 (Always guess)</span>
+              <span>0.85 (Field balanced)</span>
+              <span>0.95 (FH% &lt; 2% Strict)</span>
+            </div>
+          </div>
+
+          <button id="btnAnalyze" class="btn btn-rose" style="width: 100%; font-size: 1rem; padding: 13px;" onclick="runDiagnosis()" disabled>
+            <span id="btnAnalyzeTxt">🔍 পাতা পরীক্ষা করুন</span>
+          </button>
+        </div>
+
+        <!-- Farmer Nursery Diary (visible in Farmer mode) -->
+        <div id="farmerDiaryCard" class="card">
+          <div class="card-title">
+            <h2 id="diaryTitle">📓 আমার গোলাপ বাগানের ডায়েরি (অফলাইন)</h2>
+            <button class="btn btn-outline btn-sm" onclick="clearDiary()" id="btnClearDiary">মুছুন</button>
+          </div>
+          <div id="outbreakAlert" class="alert-box alert-danger hidden"></div>
+          <div id="diaryList" style="font-size: 0.84rem; color: var(--muted);">
+            এখনো কোনো স্ক্যান সংরক্ষণ করা হয়নি। রোগ শনাক্ত করার পর “ডায়েরিতে সেভ করুন” চাপুন।
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Field Quality + Diagnosis + Advisory + Quick XAI -->
+      <div>
+        <!-- Empty Placeholder -->
+        <div id="emptyResultCard" class="card" style="text-align: center; padding: 44px 20px;">
+          <div style="font-size: 3rem; margin-bottom: 10px;">🌹🩺</div>
+          <h2 id="emptyTitle" style="color: var(--emerald-dark); margin-bottom: 6px;">রোগ পরীক্ষার ফলাফল এখানে দেখাবে</h2>
+          <p id="emptyDesc" style="font-size: 0.88rem; color: var(--muted); max-width: 440px; margin: 0 auto 14px;">
+            বাম দিক থেকে আপনার বাগানের গোলাপ পাতার ছবি তুলুন অথবা নিচের যেকোনো আসল ডেমো পাতায় ট্যাপ করে সাথে সাথে পরীক্ষা দেখুন।
+          </p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <span class="badge">🔊 বাংলা ভয়েস গাইড</span>
+            <span class="badge amber">☀️ রোদের ঝলকানি চেক</span>
+            <span class="badge rose">🛡️ ভুল 'সুস্থ' ঠেকাতে সেফটি গেট</span>
+            <span class="badge safe">🔬 লাইভ XAI রোগের জায়গা</span>
+          </div>
+        </div>
+
+        <!-- Live Result Card -->
+        <div id="resultCard" class="card hidden">
+          <!-- Field Quality Guard -->
+          <div style="margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong id="qualTitle" style="font-size: 0.84rem; color: var(--emerald-dark);">
+                ☀️ মাঠের ছবির মান ও রোদ পরীক্ষা (Field Quality Guard)
+              </strong>
+              <span id="sceneBadge" class="badge"></span>
+            </div>
+            <div class="quality-grid">
+              <div class="q-metric"><small id="qGlareLbl">রোদের ঝলকানি</small><strong id="qGlareVal">-</strong></div>
+              <div class="q-metric"><small id="qBlurLbl">ফোকাস / শার্পনেস</small><strong id="qBlurVal">-</strong></div>
+              <div class="q-metric"><small id="qLeafLbl">সবুজ পাতা</small><strong id="qLeafVal">-</strong></div>
+              <div class="q-metric"><small id="qSpeedLbl">AI সময়</small><strong id="qSpeedVal">-</strong></div>
+            </div>
+            <div id="qualityWarnings"></div>
+          </div>
+
+          <!-- Safety Gate & Main Prediction Hero -->
+          <div id="resultHero" class="result-hero">
+            <div class="result-top">
+              <div>
+                <div id="safetyPill" class="badge" style="margin-bottom: 6px;"></div>
+                <div id="predDiseaseName" class="result-disease"></div>
+                <div id="predPathogen" class="result-sub"></div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="speakBangla()" id="btnVoice">🔊 বাংলায় শুনুন</button>
+                <button class="btn btn-outline btn-sm" onclick="loadLiveXAI()" id="btnQuickXAI">🔬 কোথায় রোগ দেখল?</button>
+              </div>
+            </div>
+
+            <div class="conf-bar-wrap">
+              <div class="conf-bar-head">
+                <span id="confLabel">ক্যালিব্রেটেড নিশ্চয়তা (T* Scaled)</span>
+                <span id="confValue">-</span>
+              </div>
+              <div class="bar-track">
+                <div id="confBarFill" class="bar-fill" style="width: 0%; background: var(--emerald);"></div>
+              </div>
+              <div id="confMetaRow" style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-top:4px; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+          </div>
+
+          <!-- Abstention / Glare Caution Callout -->
+          <div id="abstainBox" class="alert-box alert-warn hidden"></div>
+
+          <!-- Viral No-Spray Special Callout (Rose Mosaic) -->
+          <div id="viralBox" class="alert-box alert-danger hidden"></div>
+
+          <!-- Inline Quick XAI Preview (appears when clicked!) -->
+          <div id="quickXaiPanel" class="hidden" style="background: var(--surface-soft); border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong id="quickXaiTitle" style="font-size:0.86rem; color: var(--emerald-dark);">🔬 AI পাতার কোন জায়গায় রোগ দেখেছে (Live XAI)</strong>
+              <span id="quickXaiMeta" class="badge"></span>
+            </div>
+            <div class="xai-split">
+              <div class="xai-canvas-wrap">
+                <img id="xaiBaseImg" alt="Leaf" />
+                <img id="xaiOverlayImg" alt="Saliency overlay" style="opacity: 0.9;" />
+              </div>
+              <div>
+                <p id="xaiExplainText" style="font-size:0.82rem; color:var(--text); margin-bottom:8px;"></p>
+                <div style="font-size:0.78rem; margin-bottom:6px;">
+                  <strong id="xaiOpacityLbl">হিটম্যাপ স্বচ্ছতা (Opacity):</strong>
+                  <input type="range" min="0" max="100" value="90" oninput="document.getElementById('xaiOverlayImg').style.opacity = this.value/100" />
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+                  <div class="q-metric" style="background:#fff;"><small>Top-20% Del Drop</small><strong id="xaiDelDrop">-</strong></div>
+                  <div class="q-metric" style="background:#fff;"><small>Border 10% E</small><strong id="xaiBorderE">-</strong></div>
+                  <div class="q-metric" style="background:#fff;"><small>Top-Left (0,0) E</small><strong id="xaiCornerE">-</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actionable Bangladeshi Farmer Care Guide -->
+          <div id="advisorySection">
+            <h3 id="stepsTitle" style="font-size: 0.94rem; color: var(--emerald-dark); margin-bottom: 4px;">
+              ✅ এখনই করণীয় (বিনা খরচে প্রাথমিক ব্যবস্থা)
+            </h3>
+            <p id="spreadRiskText" style="font-size: 0.82rem; color: var(--rose); font-weight: 700; margin-bottom: 6px;"></p>
+            <ul id="careStepsList" class="care-list"></ul>
+
+            <div style="background: #f0f7f4; border-left: 4px solid var(--emerald); padding: 10px 12px; border-radius: 8px; margin-bottom: 10px;">
+              <strong id="daeTitle" style="font-size: 0.84rem; color: var(--emerald-dark); display:block;">🏛️ DAE / কৃষি অফিস অনুমোদিত পরামর্শ:</strong>
+              <p id="daeGuidanceText" style="font-size: 0.83rem; margin-top: 3px;"></p>
+              <p id="chemWarnText" style="font-size: 0.78rem; color: var(--amber); font-weight: 700; margin-top: 4px;"></p>
+            </div>
+
+            <!-- Save to Diary + Call 16123 -->
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top: 10px;">
+              <input type="text" id="plotNameInput" placeholder="বেড/বাগানের নাম (যেমন: বিরুলিয়া বেড-১)" style="flex: 1 1 180px;" />
+              <button class="btn btn-primary btn-sm" onclick="saveToDiary()" id="btnSaveDiary">📓 ডায়েরিতে সেভ করুন</button>
+              <a class="btn btn-rose btn-sm" href="tel:16123" id="btnCallDae">📞 কৃষি কল সেন্টার (১৬১২৩)</a>
+            </div>
+          </div>
+
+          <!-- Compact 7-Class Probability Breakdown -->
+          <details style="margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px;">
+            <summary id="probSummary" style="cursor:pointer; font-size:0.84rem; font-weight:700; color:var(--emerald-dark);">
+              📊 ৭টি ক্লাসের সম্পূর্ণ ক্যালিব্রেটেড প্রোবাবিলিটি দেখুন
+            </summary>
+            <div id="probBarsContainer" style="margin-top: 10px;"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BEYOND-Q1 RESEARCHER & EXAMINER SCIENTIFIC LAB (TOGGLED MODE)    -->
+    <!-- ================================================================ -->
+    <section id="labSection" class="hidden" style="margin-top: 22px;">
+      <div class="card">
+        <div class="card-title">
+          <h2 id="labMainTitle">🔬 Beyond-Q1 Scientific Audit, Multi-Model Lab & Paper Telemetry</h2>
+          <span class="badge rose">Springer CIS 40747 & DIU FYDP 2026</span>
+        </div>
+
+        <div class="lab-tabs">
+          <button class="lab-tab active" data-tab="compare" onclick="setLabTab('compare')">⚖️ 4-Model + Ensemble Live Compare</button>
+          <button class="lab-tab" data-tab="adapt" onclick="setLabTab('adapt')">🔄 Cross-Site Adaptation Collector (5/10/20%)</button>
+          <button class="lab-tab" data-tab="paper" onclick="setLabTab('paper')">📊 Verified Paper Benchmarks & Realme 10</button>
+          <button class="lab-tab" data-tab="stamps" onclick="setLabTab('stamps')">🔐 Embedded ONNX Binary Stamps</button>
+        </div>
+
+        <!-- TAB 1: Multi-Model Comparator -->
+        <div id="tab-compare">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <p style="font-size: 0.85rem; color: var(--muted);">
+              Run <strong>MobileNetV3-Large FP32</strong>, <strong>Swin-Tiny INT8</strong>, <strong>ConvNeXt-Tiny INT8</strong>, <strong>ResNet-50 INT8</strong>, and our <strong>Calibrated Top-3 Soft-Voting Ensemble</strong> simultaneously on the current leaf.
+            </p>
+            <button class="btn btn-primary btn-sm" onclick="runCompareAll()" id="btnCompareAll">⚡ Run All 5 Live on Current Leaf</button>
+          </div>
+          <div id="compareConsensus" class="alert-box alert-safe hidden"></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model / Architecture</th>
+                  <th>Family</th>
+                  <th>Size</th>
+                  <th>Live CPU</th>
+                  <th>Realme 10</th>
+                  <th>Prediction</th>
+                  <th>Raw Conf</th>
+                  <th>Calibrated (T*)</th>
+                  <th>Gate (τ)</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody">
+                <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:18px;">Select or upload any leaf above, then click "Run All 5 Live".</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: Cross-Site Adaptation Collector -->
+        <div id="tab-adapt" class="hidden">
+          <div class="alert-box alert-warn" style="margin-bottom: 12px;">
+            <strong>Operationalizing Our Paper's Key Discovery:</strong> Frozen studio models drop to 56%–71% outdoors, and tiny <strong>5% (155-leaf)</strong> adaptation spikes False-Healthy error! Collect verified nursery photos below (protected by <strong>SHA-256 deduplication</strong>) toward our proven <strong>20% (629-leaf) + 420-image replay buffer</strong> milestone, then export as a training-ready ZIP.
+          </div>
+
+          <div class="grid-2" style="gap: 14px;">
+            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
+              <h3 style="font-size: 0.92rem; color: var(--emerald-dark); margin-bottom: 10px;">Submit Current Leaf to Site Adaptation Queue</h3>
+              <div class="form-row">
+                <div>
+                  <label style="font-size:0.78rem; font-weight:700;">Confirmed True Label (Agronomist/Grower)</label>
+                  <select id="adaptLabel">
+                    <option value="Black Spot">Black Spot</option>
+                    <option value="Downy Mildew">Downy Mildew</option>
+                    <option value="Fresh Leaf">Fresh Leaf</option>
+                    <option value="Insect Hole">Insect Hole</option>
+                    <option value="Powdery Mildew">Powdery Mildew</option>
+                    <option value="Rose Mosaic">Rose Mosaic</option>
+                    <option value="Rose Rust">Rose Rust</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.78rem; font-weight:700;">Nursery Site (Bangladesh)</label>
+                  <input type="text" id="adaptSite" value="Birulia / Savar Golap Gram" />
+                </div>
+              </div>
+              <div style="margin-bottom: 10px;">
+                <label style="font-size:0.78rem; font-weight:700;">Field Lighting / Symptom Notes</label>
+                <input type="text" id="adaptNotes" placeholder="e.g. Midday sun glare, Xiaomi handheld" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="submitAdaptationSample()">💾 Save Current Leaf (SHA-256 Audited)</button>
+                <a class="btn btn-outline btn-sm" href="/api/feedback/export">📦 Export ZIP + Manifest CSV</a>
+              </div>
+              <div id="adaptFeedbackMsg" style="margin-top:8px; font-size:0.82rem; font-weight:700;"></div>
+            </div>
+
+            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
+              <h3 style="font-size: 0.92rem; color: var(--emerald-dark); margin-bottom: 8px;">Site Adaptation Milestone Tracker</h3>
+              <div id="adaptStatsBox" style="font-size: 0.84rem;">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Verified Paper Telemetry -->
+        <div id="tab-paper" class="hidden">
+          <div class="grid-2" style="gap: 16px;">
+            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
+              <h3 style="font-size:0.92rem; color:var(--emerald-dark); margin-bottom:8px;">
+                1. Lab (Internal) vs. Frozen Outdoor vs. 20%-Adapted Accuracy (%)
+              </h3>
+              <div style="display:flex; gap:10px; font-size:0.74rem; margin-bottom:10px; flex-wrap:wrap;">
+                <span><b style="color:#0F4C3A;">■</b> Internal (n=1,853)</span>
+                <span><b style="color:#B83B5E;">■</b> Frozen Ext-284</span>
+                <span><b style="color:#2563EB;">■</b> 20% Adapted Ext-C2</span>
+              </div>
+              <div id="chartAccuracy"></div>
+            </div>
+
+            <div style="background: var(--surface-soft); padding: 14px; border-radius: 12px;">
+              <h3 style="font-size:0.92rem; color:var(--emerald-dark); margin-bottom:8px;">
+                2. Physical Realme 10 (Helio G99) — FP32 vs. Dynamic INT8 Latency (ms, lower is faster!)
+              </h3>
+              <div style="display:flex; gap:10px; font-size:0.74rem; margin-bottom:10px; flex-wrap:wrap;">
+                <span><b style="color:#0F4C3A;">■</b> FP32 ONNX</span>
+                <span><b style="color:#D97706;">■</b> Dynamic INT8 ONNX</span>
+                <span style="color:var(--rose); font-weight:700;">Note: INT8 speeds up ResNet/Swin ~2x, slows depthwise CNNs!</span>
+              </div>
+              <div id="chartLatency"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 16px; margin-top: 14px;">
+            <div style="background: #fdf6f8; border:1px solid #f2c4d2; padding: 14px; border-radius: 12px;">
+              <h3 style="font-size:0.92rem; color:var(--rose); margin-bottom:6px;">
+                3. Causal Conv2d Padding Proof (Zero -> Reflect)
+              </h3>
+              <p style="font-size:0.83rem;">
+                Replacing 27 internal <code>Conv2d</code> layers from <code>padding_mode='zeros'</code> to <code>'reflect'</code> in EfficientNet-B3 eliminated the top-left <code>(0,0)</code> corner Grad-CAM sink completely:
+              </p>
+              <div class="quality-grid" style="grid-template-columns: repeat(3,1fr); margin-top:8px;">
+                <div class="q-metric" style="background:#fff;"><small>Blank White Canvas</small><strong>75.10% → 0.00%</strong></div>
+                <div class="q-metric" style="background:#fff;"><small>Real Rose Leaves</small><strong>14.43% → 1.24% (11.6×)</strong></div>
+                <div class="q-metric" style="background:#fff;"><small>Wilcoxon p-value</small><strong>1.50 × 10⁻³⁴</strong></div>
+              </div>
+            </div>
+
+            <div style="background: #f0f7f4; border:1px solid #c3dfd1; padding: 14px; border-radius: 12px;">
+              <h3 style="font-size:0.92rem; color:var(--emerald-dark); margin-bottom:6px;">
+                4. 4-Stage Dataset & Cross-Archive Leakage Audit
+              </h3>
+              <div class="quality-grid" style="grid-template-columns: repeat(2,1fr); margin-top:8px;">
+                <div class="q-metric" style="background:#fff;"><small>Primary Deduplication</small><strong>13,306 → 12,349 (dH≥4)</strong></div>
+                <div class="q-metric" style="background:#fff;"><small>RoseLeafSet v3 Overlap</small><strong style="color:var(--danger);">99.75% Caught!</strong></div>
+                <div class="q-metric" style="background:#fff;"><small>Ext-M1 Overlap</small><strong style="color:var(--amber);">50.18% Caught!</strong></div>
+                <div class="q-metric" style="background:#fff;"><small>Clean Ext-C2 & Ext-284</small><strong style="color:var(--safe);">0.00% Overlap</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Embedded ONNX Binary Stamps -->
+        <div id="tab-stamps" class="hidden">
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+            Cryptographic authorship & provenance metadata embedded directly inside every loaded <code>.onnx</code> binary header:
+          </p>
+          <div id="stampsContainer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>RoseGuard BD (গোলাপ-রক্ষক)</strong> — Designed &amp; Developed by <strong>Sadman Sami</strong> (Lead Researcher &amp; Principal System Developer, Dept. of CSE, Daffodil International University) •
+    <a href="https://github.com/sadmansamii/rose-leaf-disease-fydp" target="_blank" rel="noopener">DIU CSE FYDP 2026 Research Archive</a> •
+    Disclaimer: AI decision-support tool; confirm major pesticide treatments with local DAE / SAAO or dial <strong>16123</strong>.
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
