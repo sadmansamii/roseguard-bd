@@ -316,10 +316,12 @@ body {
 
 .camera-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 12px;
 }
+
+.camera-actions .btn { min-height: 44px; padding: 9px 10px; font-size: 0.85rem; }
 
 .btn {
   display: inline-flex;
@@ -671,3 +673,195 @@ footer {
 }
 
 footer a { color: var(--emerald); font-weight: 700; text-decoration: none; }
+
+/* ============================================================================
+   BUDGET / MID-RANGE ANDROID MOBILE RESPONSIVENESS (360px - 640px screens)
+   ============================================================================ */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 9px 11px;
+  }
+
+  .topbar-inner {
+    gap: 8px;
+  }
+
+  .brand {
+    width: 100%;
+    gap: 9px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    border-radius: 9px;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.02rem;
+  }
+
+  .brand p {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .pill-switch button {
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+
+  .hotline-chip {
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+
+  .container {
+    margin: 10px auto 36px;
+    padding: 0 10px;
+  }
+
+  .hero-strip {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .hero-strip strong {
+    font-size: 0.86rem !important;
+  }
+
+  .hero-badges {
+    gap: 5px;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+
+  .card {
+    padding: 13px 12px;
+    border-radius: 13px;
+  }
+
+  .card-title h2 {
+    font-size: 0.96rem;
+  }
+
+  .dropzone {
+    padding: 12px 10px;
+  }
+
+  /* Huge farmer-thumb Camera button full-width on top + Live & Gallery 2-up below */
+  .camera-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .camera-actions .btn-cam-main {
+    grid-column: 1 / -1;
+    min-height: 48px;
+    font-size: 0.96rem;
+  }
+
+  .sample-chip {
+    width: 82px;
+  }
+
+  .sample-chip img {
+    height: 50px;
+  }
+
+  .mode-grid {
+    gap: 7px;
+  }
+
+  .mode-btn {
+    padding: 9px 9px;
+    min-height: 54px;
+  }
+
+  .mode-btn strong {
+    font-size: 0.8rem;
+  }
+
+  .mode-btn span {
+    font-size: 0.68rem;
+  }
+
+  .result-hero {
+    padding: 12px;
+  }
+
+  .result-disease {
+    font-size: 1.18rem;
+  }
+
+  .result-top {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .result-top > div:last-child {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 40px;
+    font-size: 0.8rem;
+  }
+
+  /* Prevent mobile browser auto-zoom on input focus */
+  input[type="text"], select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .prob-row {
+    grid-template-columns: 98px 1fr 44px;
+    font-size: 0.75rem;
+    gap: 6px;
+  }
+
+  .chart-row {
+    grid-template-columns: 86px 1fr;
+    font-size: 0.73rem;
+    gap: 6px;
+  }
+
+  .xai-canvas-wrap {
+    width: 196px;
+    height: 196px;
+  }
+
+  .lab-tabs {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .samples-strip {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 375px) {
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+}

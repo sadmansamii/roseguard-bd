@@ -2,14 +2,14 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F4C3A" />
   <title>RoseGuard BD — গোলাপ-রক্ষক AI | Calibrated ONNX Rose Leaf Screening</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=7" />
+  <link rel="stylesheet" href="/static/styles.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -116,12 +116,12 @@
             </div>
             <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
             <input type="file" id="galleryInput" accept="image/*" class="hidden" />
-            <div class="camera-actions" style="grid-template-columns: repeat(3, 1fr);">
-              <button type="button" class="btn btn-primary btn-sm" onclick="startLiveCamera()">
-                <span>📹</span> <span id="btnLiveTxt">লাইভ ক্যামেরা</span>
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('cameraInput').click()">
+            <div class="camera-actions">
+              <button type="button" class="btn btn-primary btn-cam-main" onclick="document.getElementById('cameraInput').click()">
                 <span>📷</span> <span id="btnCamTxt">ছবি তুলুন</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="startLiveCamera()">
+                <span>📹</span> <span id="btnLiveTxt">লাইভ ক্যামেরা</span>
               </button>
               <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('galleryInput').click()">
                 <span>🖼️</span> <span id="btnGalTxt">গ্যালারি</span>
@@ -490,6 +490,6 @@
     Disclaimer: AI decision-support tool; confirm major pesticide treatments with local DAE / SAAO or dial <strong>16123</strong>.
   </footer>
 
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>
