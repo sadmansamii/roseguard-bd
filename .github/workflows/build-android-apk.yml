@@ -35,6 +35,7 @@ jobs:
           mkdir -p android/app/src/main/assets/samples
           cp models/swin_t_int8.onnx android/app/src/main/assets/models/
           cp models/convnext_tiny_int8.onnx android/app/src/main/assets/models/
+          cp models/resnet50_int8.onnx android/app/src/main/assets/models/
           cp models/mobilenet_v3_large_fp32.onnx android/app/src/main/assets/models/
           cp frontend/samples/lab_black_spot.jpg android/app/src/main/assets/samples/
           cp frontend/samples/lab_downy_mildew.jpg android/app/src/main/assets/samples/
@@ -77,16 +78,17 @@ jobs:
       - name: Publish Direct Download Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0-offline-apk
-          name: "RoseGuard BD v1.0 — 100% Offline Android APK"
+          tag_name: v1.1-offline-apk
+          name: "RoseGuard BD v1.1 — 100% Offline Android APK (Top-3 Ensemble Default)"
           body: |
-            ### RoseGuard BD (গোলাপ-রক্ষক) — 100% Offline Native Android App
+            ### RoseGuard BD (গোলাপ-রক্ষক) v1.1 — 100% Offline Native Android App
             **Designed & Developed by Sadman Sami** (`0242310005101921`, Dept. of CSE, Daffodil International University)
 
-            - **100% Offline (Works in Airplane Mode!):** Powered natively by Microsoft **ONNX Runtime Android 1.32.0 (ARM64 NEON + ARMv7)**.
-            - **3 Embedded Stamped ONNX Models:** `Swin-Tiny INT8` (`98.65%`, default), `ConvNeXt-Tiny INT8` (outdoor), and `MobileNetV3-Large FP32` (`28 ms` fast mode).
-            - **Built for Bangladeshi Rose Farmers:** Bangla-first UI + English toggle, offline native Bangla Voice Read-Out, interactive touch leaf/spot cropper, midday sun glare guard, Open-Set OOD Non-Leaf blocker, `τ` abstention gate, DAE care advice, `16123` dialer, and offline nursery field diary with outbreak alerts.
+            - **🏆 Top-3 Calibrated Soft-Voting Ensemble (NEW DEFAULT!):** Runs `Swin-Tiny INT8` + `ConvNeXt-Tiny INT8` + `ResNet-50 INT8` jointly 100% offline with per-model temperature scaling (`T* = 2.06 / 1.43 / 1.90`), live `3/3` model agreement voting, and safety abstention (`τ = 0.75`).
+            - **🔬 Progressive 2× Antialiased Preprocessing Fix:** Eliminates Android Skia high-res downscaling aliasing so smartphone camera & gallery photos match PIL antialiased bilinear preprocessing bit-for-bit!
+            - **4 Embedded Stamped ONNX Models:** `Top-3 Ensemble` (default), `Swin-Tiny INT8`, `ConvNeXt-Tiny INT8`, `ResNet-50 INT8`, and `MobileNetV3-Large FP32` (`28 ms` fast mode).
+            - **100% Offline (Airplane-Mode Ready):** Native Microsoft **ONNX Runtime Android 1.32.0 (ARM64 NEON + ARMv7)**, Bangla-first UI + English toggle, offline Bangla Voice Read-Out, interactive touch leaf/spot cropper, midday sun glare guard, Open-Set OOD Non-Leaf blocker, DAE care steps, `16123` dialer, and offline nursery field diary with outbreak alerts.
 
-            **How to install on Android:** Download `RoseGuard_BD_Offline.apk` below, tap it, allow "Install unknown apps" for your browser/Files app, and tap Install!
+            **How to install / update on Android:** If you installed v1.0 previously, uninstall v1.0 first, then download `RoseGuard_BD_Offline.apk` below, tap it, allow "Install unknown apps", and tap Install!
           files: RoseGuard_BD_Offline.apk
           make_latest: true

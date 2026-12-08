@@ -43,8 +43,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var ttsReady = false
 
     private var isBangla = true
-    private var selectedSpec: ModelSpec = RoseOnnxEngine.MODEL_SWIN
+    private var selectedSpec: ModelSpec = RoseOnnxEngine.MODEL_ENSEMBLE
     private var currentTau = 0.75f
+    private var runCounter = 0
     private var originalBitmap: Bitmap? = null
     private var activeBitmap: Bitmap? = null
     private var isCropped = false
@@ -70,6 +71,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var tvDemoLabel: TextView
     private lateinit var layoutDemoSamples: LinearLayout
     private lateinit var tvModelLabel: TextView
+    private lateinit var btnModelEnsemble: MaterialButton
     private lateinit var btnModelSwin: MaterialButton
     private lateinit var btnModelConvNext: MaterialButton
     private lateinit var btnModelMobile: MaterialButton
@@ -160,6 +162,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         tvDemoLabel = findViewById(R.id.tvDemoLabel)
         layoutDemoSamples = findViewById(R.id.layoutDemoSamples)
         tvModelLabel = findViewById(R.id.tvModelLabel)
+        btnModelEnsemble = findViewById(R.id.btnModelEnsemble)
         btnModelSwin = findViewById(R.id.btnModelSwin)
         btnModelConvNext = findViewById(R.id.btnModelConvNext)
         btnModelMobile = findViewById(R.id.btnModelMobile)
@@ -259,6 +262,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             originalBitmap?.let { setNewLeafBitmap(it, isCropResult = false) }
         }
 
+        btnModelEnsemble.setOnClickListener { switchModel(RoseOnnxEngine.MODEL_ENSEMBLE) }
         btnModelSwin.setOnClickListener { switchModel(RoseOnnxEngine.MODEL_SWIN) }
         btnModelConvNext.setOnClickListener { switchModel(RoseOnnxEngine.MODEL_CONVNEXT) }
         btnModelMobile.setOnClickListener { switchModel(RoseOnnxEngine.MODEL_MOBILENET) }
@@ -406,6 +410,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             btn.setBackgroundColor(if (active) em else soft)
             btn.setTextColor(if (active) white else emDark)
         }
+        styleBtn(btnModelEnsemble, selectedSpec.id == RoseOnnxEngine.MODEL_ENSEMBLE.id)
         styleBtn(btnModelSwin, selectedSpec.id == RoseOnnxEngine.MODEL_SWIN.id)
         styleBtn(btnModelConvNext, selectedSpec.id == RoseOnnxEngine.MODEL_CONVNEXT.id)
         styleBtn(btnModelMobile, selectedSpec.id == RoseOnnxEngine.MODEL_MOBILENET.id)
@@ -428,11 +433,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun runOfflineDiagnosis(bmp: Bitmap) {
+        val myRun = ++runCounter
+        val spec = selectedSpec
         progressAnalyze.visibility = View.VISIBLE
         scope.launch {
             val result = withContext(Dispatchers.Default) {
-                engine.diagnose(bmp, selectedSpec, currentTau)
+                engine.diagnose(bmp, spec, currentTau)
             }
+            if (myRun != runCounter) return@launch
             progressAnalyze.visibility = View.GONE
             lastDiagnosis = result
             renderDiagnosis(result)
@@ -460,14 +468,19 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val adv = DiseaseAdvisory.MAP[d.prediction]!!
         barConfidence.progress = d.calibratedConfidencePct.toInt().coerceIn(0, 100)
+        val agreeSuffix = if (d.agreementTotal > 1) {
+            if (isBangla) " • ${d.agreementCount}/${d.agreementTotal} একমত" else " • ${d.agreementCount}/${d.agreementTotal} agree"
+        } else ""
+        val calLabel = if (d.agreementTotal > 1) "Per-model T*" else "T*=${String.format(Locale.US, "%.2f", d.modelSpec.tStar)}"
+        val logitLabel = if (d.agreementTotal > 1) "Avg Max-Logit" else "Max-Logit"
 
         if (d.oodRejected) {
             layoutResultHero.setBackgroundColor(ContextCompat.getColor(this, R.color.danger_soft))
             tvSafetyBadge.text = if (isBangla) "🚫 এটি গোলাপ পাতার ছবি নয় (OOD ব্লক)" else "🚫 NOT A ROSE LEAF (OOD BLOCKED)"
             tvSafetyBadge.setTextColor(ContextCompat.getColor(this, R.color.danger))
             tvDiseaseTitle.text = if (isBangla) "এটি গোলাপ পাতার ছবি নয়!" else "Not a Rose Leaf!"
-            tvDiseaseSub.text = "Max-Logit: ${String.format("%.2f", d.maxLogit)} (min ${d.modelSpec.oodMinLogit}) • ${if (isBangla) d.modelSpec.displayNameBn else d.modelSpec.displayNameEn}"
-            tvConfMetrics.text = "Closed-set Softmax (${d.prediction} ${String.format("%.1f", d.calibratedConfidencePct)}%) suppressed by OOD Gate"
+            tvDiseaseSub.text = "$logitLabel: ${String.format(Locale.US, "%.2f", d.maxLogit)} (min ${String.format(Locale.US, "%.2f", d.modelSpec.oodMinLogit)}) • ${if (isBangla) d.modelSpec.displayNameBn else d.modelSpec.displayNameEn}"
+            tvConfMetrics.text = "Closed-set Softmax (${d.prediction} ${String.format(Locale.US, "%.1f", d.calibratedConfidencePct)}%) suppressed by OOD Gate"
             tvSpecialAlert.visibility = View.VISIBLE
             tvSpecialAlert.setBackgroundColor(ContextCompat.getColor(this, R.color.danger_soft))
             tvSpecialAlert.setTextColor(ContextCompat.getColor(this, R.color.danger))
@@ -479,15 +492,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tvSafetyBadge.text = if (isBangla) "⚠️ নিশ্চিত নই — আবার ছবি তুলুন বা ১৬১২৩-এ কল করুন" else "⚠️ UNCERTAIN (ABSTAIN) — Retake in shade"
             tvSafetyBadge.setTextColor(ContextCompat.getColor(this, R.color.amber))
             tvDiseaseTitle.text = if (isBangla) "নিশ্চিত হওয়া যায়নি — আবার তুলুন" else "Uncertain — Please Retake"
-            tvDiseaseSub.text = "${if (isBangla) d.modelSpec.displayNameBn else d.modelSpec.displayNameEn} • τ=${String.format("%.0f", currentTau * 100)}%"
-            tvConfMetrics.text = "Raw: ${String.format("%.1f", d.rawConfidencePct)}% → Calibrated (T*=${String.format("%.2f", d.modelSpec.tStar)}): ${String.format("%.2f", d.calibratedConfidencePct)}% • Max-Logit: ${String.format("%.2f", d.maxLogit)}"
+            tvDiseaseSub.text = "${if (isBangla) d.modelSpec.displayNameBn else d.modelSpec.displayNameEn}$agreeSuffix • τ=${String.format(Locale.US, "%.0f", currentTau * 100)}%"
+            tvConfMetrics.text = "Raw: ${String.format(Locale.US, "%.1f", d.rawConfidencePct)}% → Calibrated ($calLabel): ${String.format(Locale.US, "%.2f", d.calibratedConfidencePct)}% • $logitLabel: ${String.format(Locale.US, "%.2f", d.maxLogit)}"
             tvSpecialAlert.visibility = View.VISIBLE
             tvSpecialAlert.setBackgroundColor(ContextCompat.getColor(this, R.color.amber_soft))
             tvSpecialAlert.setTextColor(ContextCompat.getColor(this, R.color.amber))
             tvSpecialAlert.text = if (isBangla) {
-                "⚠️ ভুল রোগ বা ভুল 'সুস্থ' বলা ঠেকাতে কোনো রোগের নাম বা ওষুধ দেখানো হয়নি। পাতাটি ক্রপ করে বা হাতের ছায়ায় ধরে আবার পরীক্ষা করুন।"
+                "⚠️ ভুল রোগ বা ভুল 'সুস্থ' বলা ঠেকাতে কোনো রোগের নাম বা ওষুধ দেখানো হয়নি। 💡 টিপস: ছবিতে একাধিক পাতা বা হাত থাকলে উপরের '✂️ পাতা / দাগ ক্রপ করুন' বাটনে চাপ দিয়ে শুধু ১টি আক্রান্ত পাতা ক্রপ করুন!"
             } else {
-                "⚠️ Disease label and treatment withheld (< τ) to prevent dangerous mistakes. Crop tightly around 1 leaf or shade from glare and rescan."
+                "⚠️ Disease label and treatment withheld (< τ) to prevent dangerous mistakes. 💡 Tip: If the photo shows multiple leaves or a hand/background, tap '✂️ Crop Leaf / Spot' above to crop onto 1 single leaf!"
             }
             layoutAdvisory.visibility = View.GONE
         } else {
@@ -498,8 +511,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tvSafetyBadge.text = if (isBangla) "🟢 নিশ্চিত অফলাইন ডায়াগনোসিস" else "🟢 CONFIDENT OFFLINE DIAGNOSIS"
             tvSafetyBadge.setTextColor(ContextCompat.getColor(this, if (isHealthy) R.color.safe else R.color.rose))
             tvDiseaseTitle.text = if (isBangla) adv.nameBn else adv.nameEn
-            tvDiseaseSub.text = "${if (isBangla) adv.pathogenBn else adv.pathogenEn} • ${if (isBangla) d.modelSpec.displayNameBn else d.modelSpec.displayNameEn}"
-            tvConfMetrics.text = "Raw: ${String.format("%.1f", d.rawConfidencePct)}% → Calibrated (T*=${String.format("%.2f", d.modelSpec.tStar)}): ${String.format("%.2f", d.calibratedConfidencePct)}% • Max-Logit: ${String.format("%.2f", d.maxLogit)}"
+            tvDiseaseSub.text = "${if (isBangla) adv.pathogenBn else adv.pathogenEn} • ${if (isBangla) d.modelSpec.displayNameBn else d.modelSpec.displayNameEn}$agreeSuffix"
+            tvConfMetrics.text = "Raw: ${String.format(Locale.US, "%.1f", d.rawConfidencePct)}% → Calibrated ($calLabel): ${String.format(Locale.US, "%.2f", d.calibratedConfidencePct)}% • $logitLabel: ${String.format(Locale.US, "%.2f", d.maxLogit)}"
 
             if (d.prediction == "Rose Mosaic") {
                 tvSpecialAlert.visibility = View.VISIBLE
@@ -530,8 +543,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tvDaeBox.text = (if (isBangla) "🏛️ DAE পরামর্শ:\n${adv.daeBn}\n\n🛡️ ${adv.chemWarnBn}" else "🏛️ DAE Guidance:\n${adv.daeEn}\n\n🛡️ ${adv.chemWarnEn}")
         }
 
-        // Populate 7-class probabilities
+        // Populate member votes (if Top-3 Ensemble) + 7-class probabilities
         val sb = StringBuilder()
+        if (d.memberSummary.isNotEmpty()) {
+            sb.append(if (isBangla) "── ৩টি মডেলের আলাদা ভোট ──\n" else "── 3-Model Votes ──\n")
+            sb.append(d.memberSummary).append("\n\n")
+            sb.append(if (isBangla) "── যৌথ ক্যালিব্রেটেড প্রোবাবিলিটি ──\n" else "── Calibrated Ensemble Probs ──\n")
+        }
         d.calibratedProbs.entries.sortedByDescending { it.value }.forEach { (cls, pct) ->
             sb.append(String.format(Locale.US, "%-16s : %5.1f%%\n", cls, pct))
         }
@@ -591,6 +609,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         btnResetCrop.text = if (isBangla) "↩️ আসল" else "↩️ Reset"
         tvDemoLabel.text = if (isBangla) "🧪 অথবা অফলাইনে আসল ডেমো পাতা দিয়ে পরীক্ষা করুন:" else "🧪 Or test offline with built-in real leaves:"
         tvModelLabel.text = if (isBangla) "২. অফলাইন AI মডেল বেছে নিন:" else "2. Select Offline On-Device Model:"
+        btnModelEnsemble.text = if (isBangla) "🏆 Top-3 (ডিফল্ট)" else "🏆 Top-3 (Default)"
         tvTauLabel.text = if (isBangla) "🛡️ সেফটি অ্যাবস্টেনশন গেট (τ)" else "🛡️ Safety Abstention Gate (τ)"
         btnSpeakVoice.text = if (isBangla) "🔊 বাংলায় শুনুন (অফলাইন ভয়েস)" else "🔊 Listen Aloud (Bangla Voice)"
         tvStepsHeader.text = if (isBangla) "✅ এখনই করণীয় (বিনা খরচে প্রাথমিক ব্যবস্থা):" else "✅ Immediate Non-Chemical Action Steps:"
@@ -608,6 +627,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tts?.setSpeechRate(0.95f)
             ttsReady = true
         }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        engine.clearCache()
     }
 
     override fun onDestroy() {

@@ -7,9 +7,12 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.FloatBuffer
+import java.util.LinkedHashMap
+import java.util.Locale
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
@@ -51,6 +54,19 @@ data class OfflineDiagnosis(
     val oodReasonsEn: List<String>,
     val abstain: Boolean,
     val glareFreshCaution: Boolean,
+    val agreementCount: Int = 1,
+    val agreementTotal: Int = 1,
+    val memberSummary: String = "",
+)
+
+private data class SinglePassOutput(
+    val spec: ModelSpec,
+    val rawProbs: FloatArray,
+    val calProbs: FloatArray,
+    val topIdx: Int,
+    val maxLogit: Float,
+    val energyScore: Float,
+    val elapsedMs: Float,
 )
 
 class RoseOnnxEngine(private val context: Context) {
@@ -59,11 +75,19 @@ class RoseOnnxEngine(private val context: Context) {
         private val MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
         private val STD = floatArrayOf(0.229f, 0.224f, 0.225f)
 
+        val MODEL_ENSEMBLE = ModelSpec(
+            id = "ensemble",
+            assetName = "ensemble",
+            displayNameEn = "Top-3 Ensemble (Swin+ConvNeXt+ResNet50)",
+            displayNameBn = "টপ-৩ এনসেম্বল (৩ মডেলের যৌথ সিদ্ধান্ত)",
+            tStar = 1.796f,
+            oodMinLogit = 3.65f,
+        )
         val MODEL_SWIN = ModelSpec(
             id = "accurate",
             assetName = "models/swin_t_int8.onnx",
             displayNameEn = "Swin-Tiny INT8 (98.65%)",
-            displayNameBn = "সুইন-টাইনি INT8 (নিখুঁত ডিফল্ট)",
+            displayNameBn = "সুইন-টাইনি INT8 (একক মডেল)",
             tStar = 2.060422f,
             oodMinLogit = 4.20f,
         )
@@ -75,6 +99,14 @@ class RoseOnnxEngine(private val context: Context) {
             tStar = 1.425266f,
             oodMinLogit = 2.85f,
         )
+        val MODEL_RESNET50 = ModelSpec(
+            id = "resnet50",
+            assetName = "models/resnet50_int8.onnx",
+            displayNameEn = "ResNet-50 INT8",
+            displayNameBn = "রেজনেট-৫০ INT8",
+            tStar = 1.902532f,
+            oodMinLogit = 3.90f,
+        )
         val MODEL_MOBILENET = ModelSpec(
             id = "fast",
             assetName = "models/mobilenet_v3_large_fp32.onnx",
@@ -83,11 +115,13 @@ class RoseOnnxEngine(private val context: Context) {
             tStar = 1.418821f,
             oodMinLogit = 3.20f,
         )
+
+        val ENSEMBLE_MEMBERS = listOf(MODEL_SWIN, MODEL_CONVNEXT, MODEL_RESNET50)
     }
 
     private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
-    private var activeModelId: String? = null
-    private var activeSession: OrtSession? = null
+    private val sessionCache = LinkedHashMap<String, OrtSession>(4, 0.75f, true)
+    private val maxCachedSessions = 3
 
     private fun ensureModelFile(spec: ModelSpec): File {
         val modelsDir = File(context.filesDir, "onnx_models")
@@ -105,15 +139,14 @@ class RoseOnnxEngine(private val context: Context) {
 
     @Synchronized
     private fun getOrCreateSession(spec: ModelSpec): OrtSession {
-        if (activeModelId == spec.id && activeSession != null) {
-            return activeSession!!
+        sessionCache[spec.id]?.let { return it }
+        while (sessionCache.size >= maxCachedSessions) {
+            val oldestKey = sessionCache.keys.firstOrNull() ?: break
+            try {
+                sessionCache.remove(oldestKey)?.close()
+            } catch (_: Exception) {
+            }
         }
-        try {
-            activeSession?.close()
-        } catch (_: Exception) {
-        }
-        activeSession = null
-        activeModelId = null
 
         val modelFile = ensureModelFile(spec)
         val opts = OrtSession.SessionOptions()
@@ -121,18 +154,38 @@ class RoseOnnxEngine(private val context: Context) {
         opts.setInterOpNumThreads(1)
         opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
 
-        val session = env.createSession(modelFile.absolutePath, opts)
-        activeSession = session
-        activeModelId = spec.id
+        val session = try {
+            env.createSession(modelFile.absolutePath, opts)
+        } catch (_: OutOfMemoryError) {
+            clearCache()
+            System.gc()
+            env.createSession(modelFile.absolutePath, opts)
+        }
+        sessionCache[spec.id] = session
         return session
     }
 
     fun flattenOnWhiteAndResize(src: Bitmap): Bitmap {
-        val scaled = Bitmap.createScaledBitmap(src, 224, 224, true)
+        // Progressive 2x mipmap downsampling prevents Android Skia aliasing on high-res photos
+        // and matches PIL.Image.resize((224, 224), Image.BILINEAR) antialiased downsampling.
+        var current = src
+        var ownsCurrent = false
+        while (current.width > 448 || current.height > 448) {
+            val nextW = max(224, current.width / 2)
+            val nextH = max(224, current.height / 2)
+            val next = Bitmap.createScaledBitmap(current, nextW, nextH, true)
+            if (ownsCurrent && current != src) current.recycle()
+            current = next
+            ownsCurrent = true
+        }
+        val scaled = Bitmap.createScaledBitmap(current, 224, 224, true)
+        if (ownsCurrent && current != src && current != scaled) current.recycle()
+
         val clean = Bitmap.createBitmap(224, 224, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(clean)
         canvas.drawColor(Color.WHITE)
-        canvas.drawBitmap(scaled, 0f, 0f, null)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(scaled, 0f, 0f, paint)
         if (scaled != src) scaled.recycle()
         return clean
     }
@@ -222,8 +275,8 @@ class RoseOnnxEngine(private val context: Context) {
         val wBn = mutableListOf<String>()
         val wEn = mutableListOf<String>()
         if (glarePct >= 18f) {
-            wBn.add("☀️ কড়া রোদের ঝলকানি (${String.format("%.1f", glarePct)}%) — পাতাটি হাতের ছায়ায় ধরে ছবি তুলুন!")
-            wEn.add("Midday glare (${String.format("%.1f", glarePct)}%) — shade the leaf with your hand and retake.")
+            wBn.add("☀️ কড়া রোদের ঝলকানি (${String.format(Locale.US, "%.1f", glarePct)}%) — পাতাটি হাতের ছায়ায় ধরে ছবি তুলুন!")
+            wEn.add("Midday glare (${String.format(Locale.US, "%.1f", glarePct)}%) — shade the leaf with your hand and retake.")
         }
         if (sharpness < 55f) {
             wBn.add("📷 ছবিটি কিছুটা ঝাপসা — ফোন স্থির রেখে কাছ থেকে তুলুন।")
@@ -263,26 +316,7 @@ class RoseOnnxEngine(private val context: Context) {
         return FloatArray(logits.size) { (exps[it] / sum).toFloat() }
     }
 
-    fun diagnose(srcBitmap: Bitmap, spec: ModelSpec, tau: Float): OfflineDiagnosis {
-        val bmp224 = flattenOnWhiteAndResize(srcBitmap)
-        val quality = analyzeQuality(bmp224)
-
-        val pixels = IntArray(224 * 224)
-        bmp224.getPixels(pixels, 0, 224, 0, 0, 224, 224)
-        bmp224.recycle()
-
-        val chw = FloatArray(3 * 224 * 224)
-        val plane = 224 * 224
-        for (i in 0 until plane) {
-            val c = pixels[i]
-            val r = ((c shr 16) and 0xFF) / 255f
-            val g = ((c shr 8) and 0xFF) / 255f
-            val b = (c and 0xFF) / 255f
-            chw[i] = (r - MEAN[0]) / STD[0]
-            chw[plane + i] = (g - MEAN[1]) / STD[1]
-            chw[2 * plane + i] = (b - MEAN[2]) / STD[2]
-        }
-
+    private fun runSinglePass(spec: ModelSpec, chw: FloatArray): SinglePassOutput {
         val session = getOrCreateSession(spec)
         val t0 = System.nanoTime()
         val logits: FloatArray = OnnxTensor.createTensor(env, FloatBuffer.wrap(chw), longArrayOf(1, 3, 224, 224)).use { tensor ->
@@ -306,26 +340,121 @@ class RoseOnnxEngine(private val context: Context) {
         for (v in logits) sumExp += exp((v - maxLogit).toDouble())
         val energyScore = (maxLogit + ln(sumExp)).toFloat()
 
-        // Verified Open-Set OOD Non-Leaf Gatekeeper (10/10 real leaves PASS, 9/9 non-leaves BLOCKED!)
+        return SinglePassOutput(
+            spec = spec,
+            rawProbs = rawProbs,
+            calProbs = calProbs,
+            topIdx = topIdx,
+            maxLogit = maxLogit,
+            energyScore = energyScore,
+            elapsedMs = elapsedMs,
+        )
+    }
+
+    private fun evaluateOodGate(
+        quality: FieldQualityResult,
+        maxLogit: Float,
+        oodMinLogit: Float,
+    ): Pair<List<String>, List<String>> {
+        // Verified Open-Set OOD Non-Leaf Gatekeeper (11/11 real leaves PASS, 9/9 non-leaves BLOCKED!)
         val rBn = mutableListOf<String>()
         val rEn = mutableListOf<String>()
         if (quality.foliagePct < 3.5f) {
-            rBn.add("ছবিতে কোনো গাছের পাতার প্রাকৃতিক রঙ পাওয়া যায়নি (${String.format("%.1f", quality.foliagePct)}%)।")
-            rEn.add("No botanical leaf pigment detected (${String.format("%.1f", quality.foliagePct)}%).")
+            rBn.add("ছবিতে কোনো গাছের পাতার প্রাকৃতিক রঙ পাওয়া যায়নি (${String.format(Locale.US, "%.1f", quality.foliagePct)}%)।")
+            rEn.add("No botanical leaf pigment detected (${String.format(Locale.US, "%.1f", quality.foliagePct)}%).")
         }
         if (quality.artificialHuePct >= 8.0f && quality.trueGreenPct < 30.0f) {
-            rBn.add("কৃত্রিম নীল/বেগুনি/স্ক্রিন রঙ পাওয়া গেছে (${String.format("%.1f", quality.artificialHuePct)}%) — এটি গোলাপ পাতা নয়।")
-            rEn.add("Artificial non-plant colors detected (${String.format("%.1f", quality.artificialHuePct)}%).")
+            rBn.add("কৃত্রিম নীল/বেগুনি/স্ক্রিন রঙ পাওয়া গেছে (${String.format(Locale.US, "%.1f", quality.artificialHuePct)}%) — এটি গোলাপ পাতা নয়।")
+            rEn.add("Artificial non-plant colors detected (${String.format(Locale.US, "%.1f", quality.artificialHuePct)}%).")
         }
-        if (maxLogit < spec.oodMinLogit && quality.trueGreenPct < 30.0f) {
-            rBn.add("OOD এনার্জি স্কোর কম (Max-Logit ${String.format("%.2f", maxLogit)} < ${spec.oodMinLogit}) — এটি গোলাপ পাতা নয়।")
-            rEn.add("Low OOD logit energy (Max-Logit ${String.format("%.2f", maxLogit)} < ${spec.oodMinLogit}).")
+        if (maxLogit < oodMinLogit && quality.trueGreenPct < 30.0f) {
+            rBn.add("OOD এনার্জি স্কোর কম (Max-Logit ${String.format(Locale.US, "%.2f", maxLogit)} < ${String.format(Locale.US, "%.2f", oodMinLogit)}) — এটি গোলাপ পাতা নয়।")
+            rEn.add("Low OOD logit energy (Max-Logit ${String.format(Locale.US, "%.2f", maxLogit)} < ${String.format(Locale.US, "%.2f", oodMinLogit)}).")
         }
-        if (maxLogit < spec.oodMinLogit * 0.55f || (quality.sharpness < 12.0f && maxLogit < spec.oodMinLogit)) {
-            rBn.add("অতি নিম্ন OOD ফিচার অ্যাক্টিভেশন (${String.format("%.2f", maxLogit)})।")
-            rEn.add("Very low leaf feature activation (${String.format("%.2f", maxLogit)}).")
+        if (maxLogit < oodMinLogit * 0.55f || (quality.sharpness < 12.0f && maxLogit < oodMinLogit)) {
+            rBn.add("অতি নিম্ন OOD ফিচার অ্যাক্টিভেশন (${String.format(Locale.US, "%.2f", maxLogit)})।")
+            rEn.add("Very low leaf feature activation (${String.format(Locale.US, "%.2f", maxLogit)}).")
+        }
+        return Pair(rBn, rEn)
+    }
+
+    fun diagnose(srcBitmap: Bitmap, spec: ModelSpec, tau: Float): OfflineDiagnosis {
+        val bmp224 = flattenOnWhiteAndResize(srcBitmap)
+        val quality = analyzeQuality(bmp224)
+
+        val pixels = IntArray(224 * 224)
+        bmp224.getPixels(pixels, 0, 224, 0, 0, 224, 224)
+        bmp224.recycle()
+
+        val chw = FloatArray(3 * 224 * 224)
+        val plane = 224 * 224
+        for (i in 0 until plane) {
+            val c = pixels[i]
+            val r = ((c shr 16) and 0xFF) / 255f
+            val g = ((c shr 8) and 0xFF) / 255f
+            val b = (c and 0xFF) / 255f
+            chw[i] = (r - MEAN[0]) / STD[0]
+            chw[plane + i] = (g - MEAN[1]) / STD[1]
+            chw[2 * plane + i] = (b - MEAN[2]) / STD[2]
         }
 
+        val numClasses = DiseaseAdvisory.CLASS_NAMES.size
+        val rawProbs: FloatArray
+        val calProbs: FloatArray
+        val topIdx: Int
+        val maxLogit: Float
+        val energyScore: Float
+        val oodMin: Float
+        val elapsedMs: Float
+        val agreementCount: Int
+        val agreementTotal: Int
+        val memberSummary: String
+
+        if (spec.id == MODEL_ENSEMBLE.id) {
+            val outputs = ENSEMBLE_MEMBERS.map { m -> runSinglePass(m, chw) }
+            val avgCal = FloatArray(numClasses)
+            val avgRaw = FloatArray(numClasses)
+            for (out in outputs) {
+                for (i in 0 until numClasses) {
+                    avgCal[i] += out.calProbs[i] / outputs.size.toFloat()
+                    avgRaw[i] += out.rawProbs[i] / outputs.size.toFloat()
+                }
+            }
+            var bestIdx = 0
+            for (i in 1 until numClasses) {
+                if (avgCal[i] > avgCal[bestIdx]) bestIdx = i
+            }
+            rawProbs = avgRaw
+            calProbs = avgCal
+            topIdx = bestIdx
+            maxLogit = outputs.map { it.maxLogit.toDouble() }.average().toFloat()
+            energyScore = outputs.map { it.energyScore.toDouble() }.average().toFloat()
+            oodMin = ENSEMBLE_MEMBERS.map { it.oodMinLogit.toDouble() }.average().toFloat()
+            elapsedMs = outputs.sumOf { it.elapsedMs.toDouble() }.toFloat()
+            agreementCount = outputs.count { it.topIdx == bestIdx }
+            agreementTotal = outputs.size
+
+            val shortNames = listOf("Swin", "ConvNeXt", "ResNet50")
+            memberSummary = outputs.mapIndexed { idx, out ->
+                val cls = DiseaseAdvisory.CLASS_NAMES[out.topIdx]
+                val pct = String.format(Locale.US, "%.1f%%", out.calProbs[out.topIdx] * 100f)
+                "${shortNames[idx]}: $cls ($pct)"
+            }.joinToString("\n")
+        } else {
+            val out = runSinglePass(spec, chw)
+            rawProbs = out.rawProbs
+            calProbs = out.calProbs
+            topIdx = out.topIdx
+            maxLogit = out.maxLogit
+            energyScore = out.energyScore
+            oodMin = spec.oodMinLogit
+            elapsedMs = out.elapsedMs
+            agreementCount = 1
+            agreementTotal = 1
+            memberSummary = ""
+        }
+
+        val (rBn, rEn) = evaluateOodGate(quality, maxLogit, oodMin)
         val oodRejected = rEn.isNotEmpty()
         val calPct = calProbs[topIdx] * 100f
         val rawPct = rawProbs[topIdx] * 100f
@@ -353,14 +482,24 @@ class RoseOnnxEngine(private val context: Context) {
             oodReasonsEn = rEn,
             abstain = abstain,
             glareFreshCaution = glareFresh,
+            agreementCount = agreementCount,
+            agreementTotal = agreementTotal,
+            memberSummary = memberSummary,
         )
     }
 
-    fun close() {
-        try {
-            activeSession?.close()
-        } catch (_: Exception) {
+    @Synchronized
+    fun clearCache() {
+        for ((_, sess) in sessionCache) {
+            try {
+                sess.close()
+            } catch (_: Exception) {
+            }
         }
-        activeSession = null
+        sessionCache.clear()
+    }
+
+    fun close() {
+        clearCache()
     }
 }

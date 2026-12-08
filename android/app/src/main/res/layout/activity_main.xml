@@ -312,7 +312,7 @@
                             android:orientation="horizontal" />
                     </HorizontalScrollView>
 
-                    <!-- 3 Offline Pareto Models -->
+                    <!-- 4 Offline Modes (Top-3 Ensemble Default + 3 Single Pareto Models) -->
                     <TextView
                         android:id="@+id/tvModelLabel"
                         android:layout_width="match_parent"
@@ -327,10 +327,24 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="6dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnModelEnsemble"
+                            android:layout_width="0dp"
+                            android:layout_height="46dp"
+                            android:layout_weight="1"
+                            android:paddingHorizontal="4dp"
+                            android:text="🏆 Top-3 (ডিফল্ট)"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="10dp"
+                            android:layout_marginEnd="6dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnModelSwin"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
                             android:layout_height="46dp"
                             android:layout_weight="1"
@@ -338,8 +352,13 @@
                             android:text="🎯 Swin"
                             android:textSize="12sp"
                             android:textStyle="bold"
-                            app:cornerRadius="10dp"
-                            android:layout_marginEnd="4dp" />
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnModelConvNext"
@@ -352,7 +371,7 @@
                             android:textSize="12sp"
                             android:textStyle="bold"
                             app:cornerRadius="10dp"
-                            android:layout_marginEnd="4dp" />
+                            android:layout_marginEnd="6dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnModelMobile"
@@ -719,7 +738,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:paddingVertical="10dp"
-                android:text="RoseGuard BD (Offline APK v1.0) — Designed &amp; Developed by Sadman Sami\nLead Researcher &amp; Principal System Developer • DIU CSE FYDP 2026\ngithub.com/sadmansamii/rose-leaf-disease-fydp"
+                android:text="RoseGuard BD (Offline APK v1.1 • Top-3 Ensemble) — Designed &amp; Developed by Sadman Sami\nLead Researcher &amp; Principal System Developer • DIU CSE FYDP 2026\ngithub.com/sadmansamii/rose-leaf-disease-fydp"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
 
