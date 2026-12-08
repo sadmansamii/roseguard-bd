@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_ivory">#F3F6F1</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="surface_soft">#EEF3EC</color>
+    <color name="border_soft">#D7E2D7</color>
+    <color name="emerald">#0F4C3A</color>
+    <color name="emerald_dark">#093528</color>
+    <color name="emerald_light">#E5F2EC</color>
+    <color name="rose">#B83B5E</color>
+    <color name="rose_soft">#FDF0F4</color>
+    <color name="amber">#B45309</color>
+    <color name="amber_soft">#FEF6E7</color>
+    <color name="danger">#B91C1C</color>
+    <color name="danger_soft">#FEF2F2</color>
+    <color name="safe">#15803D</color>
+    <color name="safe_soft">#ECFDF3</color>
+    <color name="text_primary">#11221B</color>
+    <color name="text_muted">#4B6156</color>
+</resources>

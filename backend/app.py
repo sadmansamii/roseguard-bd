@@ -92,7 +92,7 @@ def list_samples():
 @app.post("/api/predict")
 async def predict(
     file: UploadFile = File(...),
-    mode: str = Form("accurate"),
+    mode: str = Form("ensemble"),
     tau: float = Form(0.75),
 ):
     raw_bytes = await file.read()

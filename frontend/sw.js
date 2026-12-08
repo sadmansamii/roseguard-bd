@@ -1,5 +1,5 @@
-const CACHE_NAME = "roseguard-bd-v8";
-const STATIC_ASSETS = ["/", "/static/styles.css?v=8", "/static/app.js?v=8", "/manifest.json"];
+const CACHE_NAME = "roseguard-bd-v9";
+const STATIC_ASSETS = ["/", "/static/styles.css?v=9", "/static/app.js?v=9", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)));

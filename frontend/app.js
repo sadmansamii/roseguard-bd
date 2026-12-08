@@ -2,7 +2,7 @@
 
 let currentLang = "bn";
 let currentView = "farmer";
-let currentMode = "accurate"; // Default: Swin-Tiny INT8 (98.65%) for gallery/single-photo uploads; MobileNetV3-L for Live Camera Preview!
+let currentMode = "ensemble"; // Default: Calibrated Top-3 Soft-Voting Ensemble (Swin+ConvNeXt+ResNet50, 98.60%); MobileNetV3-L for Live Camera Preview!
 let currentTau = 0.75;
 let currentBlob = null;
 let originalBlob = null;
@@ -27,11 +27,11 @@ const UI_TEXT = {
     btnViewFarmer: "👨‍🌾 কৃষক মোড",
     btnViewLab: "🔬 গবেষক ল্যাব",
     heroHeadline: "সাভার, বিরুলিয়া ও যশোরের গোলাপ বাগানের জন্য — লিকেজ-অডিটেড ও সেফটি-গেটেড AI স্ক্রিনিং",
-    heroNote: "ONNX Runtime 1.32 • গ্যালারি ছবির জন্য Swin-Tiny/ConvNeXt এবং লাইভ ক্যামেরা প্রিভিউয়ে MobileNetV3 • কড়া রোদের ঝলকানি গার্ডসহ",
+    heroNote: "ONNX Runtime 1.32 • গ্যালারি ছবির জন্য Top-3 Ensemble (ডিফল্ট) এবং লাইভ ক্যামেরা প্রিভিউয়ে MobileNetV3 • কড়া রোদের ঝলকানি গার্ডসহ",
     captureTitle: "১. গোলাপ পাতার ছবি দিন",
     shadeTipBadge: "☀️ হাতের ছায়ায় তুলুন",
     dropMainText: "পাতার ছবি তুলুন বা এখানে টেনে ছেড়ে দিন",
-    dropSubText: "১টি পাতা মাঝখানে স্পষ্ট রাখুন • গ্যালারি ছবি Swin-Tiny INT8 দিয়ে এবং লাইভ ক্যামেরা MobileNetV3 দিয়ে স্ক্যান হয়",
+    dropSubText: "১টি পাতা মাঝখানে স্পষ্ট রাখুন • গ্যালারি ছবি Top-3 Ensemble দিয়ে এবং লাইভ ক্যামেরা MobileNetV3 দিয়ে স্ক্যান হয়",
     btnLiveTxt: "লাইভ ক্যামেরা",
     btnCamTxt: "ছবি তুলুন",
     btnGalTxt: "গ্যালারি",
@@ -44,9 +44,9 @@ const UI_TEXT = {
     demoLabel: "🧪 অথবা সাথে সাথে পরীক্ষা করুন (আসল ৭ ক্লাস + বিরুলিয়া বাগানের ছবি):",
     modeLabel: "২. AI স্ক্রিনিং মোড বেছে নিন:",
     mFastTitle: "⚡ লাইভ প্রিভিউ মোড",
-    mAccTitle: "🎯 নিখুঁত পরীক্ষা (ডিফল্ট)",
+    mAccTitle: "🎯 নিখুঁত একক মডেল",
     mOutTitle: "☀️ খোলা বাগান",
-    mEnsTitle: "🏆 যৌথ সিদ্ধান্ত (Top-3)",
+    mEnsTitle: "🏆 যৌথ সিদ্ধান্ত (Top-3 ডিফল্ট)",
     tauLabel: "🛡️ সেফটি অ্যাবস্টেনশন গেট (τ থ্রেশহোল্ড)",
     btnAnalyzeTxt: "🔍 পাতা পরীক্ষা করুন",
     diaryTitle: "📓 আমার গোলাপ বাগানের ডায়েরি (অফলাইন)",
@@ -75,11 +75,11 @@ const UI_TEXT = {
     btnViewFarmer: "👨‍🌾 Farmer Mode",
     btnViewLab: "🔬 Researcher Lab",
     heroHeadline: "Built for Savar, Birulia & Jashore Nurseries — Leakage-Audited & Safety-Gated AI Screening",
-    heroNote: "ONNX Runtime 1.32 • Swin-Tiny/ConvNeXt for Gallery Diagnosis & MobileNetV3 for Live Preview • Midday Sun Glare Guard",
+    heroNote: "ONNX Runtime 1.32 • Top-3 Calibrated Ensemble (Default) for Gallery & MobileNetV3 for Live Preview • Midday Sun Glare Guard",
     captureTitle: "1. Capture or Upload Rose Leaf",
     shadeTipBadge: "☀️ Shade leaf from direct sun",
     dropMainText: "Take a photo or drag & drop a leaf image here",
-    dropSubText: "Keep 1 leaf centered • Gallery uploads use Swin-Tiny INT8; Live Camera Preview uses MobileNetV3 FP32",
+    dropSubText: "Keep 1 leaf centered • Gallery uploads use Top-3 Ensemble (98.60%); Live Camera Preview uses MobileNetV3 FP32",
     btnLiveTxt: "Live Camera",
     btnCamTxt: "Take Photo",
     btnGalTxt: "Gallery",
@@ -92,9 +92,9 @@ const UI_TEXT = {
     demoLabel: "🧪 Or test instantly with real leaves (7 classes + Birulia outdoor field photos):",
     modeLabel: "2. Select AI Inference Mode:",
     mFastTitle: "⚡ Live Preview Mode",
-    mAccTitle: "🎯 High Accuracy (Default)",
+    mAccTitle: "🎯 Single Swin-Tiny",
     mOutTitle: "☀️ Outdoor Robust",
-    mEnsTitle: "🏆 Top-3 Ensemble",
+    mEnsTitle: "🏆 Top-3 Ensemble (Default)",
     tauLabel: "🛡️ Selective Abstention Safety Gate (τ)",
     btnAnalyzeTxt: "🔍 Diagnose Rose Leaf",
     diaryTitle: "📓 Offline Nursery Field Diary",
@@ -225,10 +225,10 @@ async function loadImageFile(fileObj, filename, keepOriginal = false) {
   document.getElementById("btnResetCrop").classList.toggle("hidden", !isCropped);
   document.getElementById("btnAnalyze").disabled = false;
   document.getElementById("quickXaiPanel").classList.add("hidden");
-  // Gallery / single-photo uploads automatically upgrade from Live Preview (fast) to High-Accuracy Swin-Tiny INT8!
+  // Gallery / single-photo uploads automatically upgrade from Live Preview (fast) to Calibrated Top-3 Ensemble!
   if (currentMode === "fast") {
-    currentMode = "accurate";
-    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "accurate"));
+    currentMode = "ensemble";
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "ensemble"));
   }
   runDiagnosis();
 }
@@ -509,9 +509,9 @@ async function captureLiveForDeepConfirm() {
   c.getContext("2d").drawImage(vid, 0, 0, c.width, c.height);
   const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.92));
   stopLiveCamera();
-  // Automatically switch to High-Accuracy Swin-Tiny INT8 for final confirmation!
-  currentMode = "accurate";
-  document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "accurate"));
+  // Automatically switch to Calibrated Top-3 Ensemble for final confirmation!
+  currentMode = "ensemble";
+  document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === "ensemble"));
   loadImageFile(blob, "live_capture.jpg");
 }
 

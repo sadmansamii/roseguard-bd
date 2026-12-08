@@ -3,3 +3,10 @@ __pycache__/
 *.pyo
 adaptation_queue/
 START_ROSEGUARD_BD.bat
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+*.apk
+*.jks
+

@@ -1,0 +1,92 @@
+name: Build Offline RoseGuard BD Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Copy Stamped ONNX Models and Demo Leaves into Android Assets
+        run: |
+          mkdir -p android/app/src/main/assets/models
+          mkdir -p android/app/src/main/assets/samples
+          cp models/swin_t_int8.onnx android/app/src/main/assets/models/
+          cp models/convnext_tiny_int8.onnx android/app/src/main/assets/models/
+          cp models/mobilenet_v3_large_fp32.onnx android/app/src/main/assets/models/
+          cp frontend/samples/lab_black_spot.jpg android/app/src/main/assets/samples/
+          cp frontend/samples/lab_downy_mildew.jpg android/app/src/main/assets/samples/
+          cp frontend/samples/lab_fresh_leaf.jpg android/app/src/main/assets/samples/
+          cp frontend/samples/lab_insect_hole.jpg android/app/src/main/assets/samples/
+          cp frontend/samples/lab_rose_rust.jpg android/app/src/main/assets/samples/
+          cp frontend/samples/field_birulia_downy.jpg android/app/src/main/assets/samples/
+          ls -lh android/app/src/main/assets/models/
+
+      - name: Generate Release Signing Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore /tmp/roseguard-release.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias roseguard \
+            -storepass roseguard2026 -keypass roseguard2026 \
+            -dname "CN=Sadman Sami, OU=CSE, O=Daffodil International University, L=Dhaka, C=BD"
+
+      - name: Build Signed Offline Release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: /tmp/roseguard-release.jks
+          ANDROID_KEYSTORE_PASS: roseguard2026
+          ANDROID_KEY_ALIAS: roseguard
+          ANDROID_KEY_PASS: roseguard2026
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename and Inspect APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk RoseGuard_BD_Offline.apk
+          ls -lh RoseGuard_BD_Offline.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoseGuard_BD_Offline_APK
+          path: RoseGuard_BD_Offline.apk
+          retention-days: 90
+
+      - name: Publish Direct Download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-offline-apk
+          name: "RoseGuard BD v1.0 — 100% Offline Android APK"
+          body: |
+            ### RoseGuard BD (গোলাপ-রক্ষক) — 100% Offline Native Android App
+            **Designed & Developed by Sadman Sami** (`0242310005101921`, Dept. of CSE, Daffodil International University)
+
+            - **100% Offline (Works in Airplane Mode!):** Powered natively by Microsoft **ONNX Runtime Android 1.32.0 (ARM64 NEON + ARMv7)**.
+            - **3 Embedded Stamped ONNX Models:** `Swin-Tiny INT8` (`98.65%`, default), `ConvNeXt-Tiny INT8` (outdoor), and `MobileNetV3-Large FP32` (`28 ms` fast mode).
+            - **Built for Bangladeshi Rose Farmers:** Bangla-first UI + English toggle, offline native Bangla Voice Read-Out, interactive touch leaf/spot cropper, midday sun glare guard, Open-Set OOD Non-Leaf blocker, `τ` abstention gate, DAE care advice, `16123` dialer, and offline nursery field diary with outbreak alerts.
+
+            **How to install on Android:** Download `RoseGuard_BD_Offline.apk` below, tap it, allow "Install unknown apps" for your browser/Files app, and tap Install!
+          files: RoseGuard_BD_Offline.apk
+          make_latest: true
