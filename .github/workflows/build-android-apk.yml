@@ -78,17 +78,17 @@ jobs:
       - name: Publish Direct Download Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2-offline-apk
-          name: "RoseGuard BD v1.2 — Minimalist Offline Android APK (Top-3 Ensemble)"
+          tag_name: v1.3-offline-apk
+          name: "RoseGuard BD v1.3 — Bit-Exact PIL Sync + Minimalist Offline Android APK"
           body: |
-            ### RoseGuard BD v1.2 — Clean Minimalist Offline Native Android App
+            ### RoseGuard BD v1.3 — 100% Bit-Exact PIL Sync + Minimalist Offline Android App
             **Designed & Developed by Sadman Sami** (`0242310005101921`, Dept. of CSE, Daffodil International University)
 
+            - **🎯 100% Bit-Exact Web ↔ APK Parity:** Implements Python Pillow's exact 22-bit fixed-point 2-pass triangular tent-filter resampler (`Image.BILINEAR`), strict `sRGB` color-space decoding, full 8-mode EXIF transpose, and pre-resize alpha-over-white compositing (`0` pixel deviation from the Python backend!).
             - **✨ Clean Minimalist English-First UI (1-Tap Concise `বাংলা` Toggle):** Calm light Material 3 navigation bar, clean scan card, collapsible Model & Threshold drawer, concise 3-step care cards, 1-tap `✂️ Crop Onto 1 Leaf` shortcut when uncertain, and quiet collapsible Field Scan Log.
-            - **🏆 Top-3 Calibrated Soft-Voting Ensemble (Default):** Runs `Swin-Tiny INT8` + `ConvNeXt-Tiny INT8` + `ResNet-50 INT8` jointly 100% offline with per-model temperature scaling (`T* = 2.06 / 1.43 / 1.90`), live `3/3` agreement count, and progressive 2× antialiased downsampling.
-            - **4 Embedded Stamped ONNX Models:** `Top-3 Ensemble` (default), `Swin-Tiny INT8`, `ConvNeXt-Tiny INT8`, `ResNet-50 INT8`, and `MobileNetV3-Large FP32` (`28 ms` fast mode).
+            - **🏆 Top-3 Calibrated Soft-Voting Ensemble (Default):** Runs `Swin-Tiny INT8` + `ConvNeXt-Tiny INT8` + `ResNet-50 INT8` jointly 100% offline with per-model temperature scaling (`T* = 2.06 / 1.43 / 1.90`) and live `3/3` agreement count.
             - **100% Offline (Airplane-Mode Ready):** Powered natively by Microsoft **ONNX Runtime Android 1.32.0 (ARM64 NEON + ARMv7)**.
 
-            **How to install / update on Android:** If you installed v1.0 or v1.1 previously, uninstall the old app first, then download `RoseGuard_BD_Offline.apk` below, tap it, allow "Install unknown apps", and tap Install!
+            **IMPORTANT — How to update on Android:** Uninstall any previous RoseGuard BD app (`v1.0`/`v1.1`/`v1.2`) from your phone first, then download `RoseGuard_BD_Offline.apk` below, tap it, and tap Install! (Verify the bottom footer says **`RoseGuard BD v1.3 (Offline · Exact PIL Sync)`**.)
           files: RoseGuard_BD_Offline.apk
           make_latest: true

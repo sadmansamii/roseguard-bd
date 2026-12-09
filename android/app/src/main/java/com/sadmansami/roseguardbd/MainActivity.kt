@@ -5,8 +5,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ColorSpace
 import android.graphics.Matrix
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
@@ -359,20 +361,38 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun decodeCorrectlyOriented(file: File): Bitmap? {
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, opts)
-        opts.inSampleSize = computeSampleSize(opts.outWidth, opts.outHeight, 1024)
+        opts.inSampleSize = computeSampleSize(opts.outWidth, opts.outHeight, 2048)
         opts.inJustDecodeBounds = false
+        opts.inScaled = false
+        opts.inPreferredConfig = Bitmap.Config.ARGB_8888
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            opts.inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
+        }
         val raw = BitmapFactory.decodeFile(file.absolutePath, opts) ?: return null
         val exif = ExifInterface(file.absolutePath)
-        val rot = when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> 0f
+        val m = Matrix()
+        when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.setScale(-1f, 1f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> m.setRotate(180f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> {
+                m.setRotate(180f)
+                m.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                m.setRotate(90f)
+                m.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_90 -> m.setRotate(90f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                m.setRotate(-90f)
+                m.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_270 -> m.setRotate(270f)
+            else -> return raw
         }
-        return if (rot != 0f) {
-            val m = Matrix().apply { postRotate(rot) }
-            Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true)
-        } else raw
+        val oriented = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true)
+        if (oriented != raw) raw.recycle()
+        return oriented
     }
 
     private fun decodeFromUri(uri: Uri): Bitmap? {
@@ -404,7 +424,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val d = resources.displayMetrics.density
         for ((assetPath, labelEn, labelBn) in demos) {
             try {
-                val bmp = assets.open(assetPath).use { BitmapFactory.decodeStream(it) } ?: continue
+                val assetOpts = BitmapFactory.Options().apply {
+                    inScaled = false
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
+                    }
+                }
+                val bmp = assets.open(assetPath).use { BitmapFactory.decodeStream(it, null, assetOpts) } ?: continue
                 val box = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL

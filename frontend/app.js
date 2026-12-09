@@ -190,9 +190,10 @@ function onTauChange(val) {
   }
 }
 
-/* Client-side Mobile Image Compression (<=768px JPEG) */
+/* Preserve exact raw bytes for all normal photos (<= 4 MB) so Python PIL & Android APK v1.3 match bit-for-bit;
+   only downscale huge > 4 MB raw camera files using high-quality antialiased smoothing. */
 async function compressForMobileUpload(blob) {
-  if (!blob || blob.size < 180 * 1024) return blob;
+  if (!blob || blob.size <= 4 * 1024 * 1024) return blob;
   try {
     const img = await new Promise((resolve, reject) => {
       const i = new Image();
@@ -200,7 +201,7 @@ async function compressForMobileUpload(blob) {
       i.onerror = reject;
       i.src = URL.createObjectURL(blob);
     });
-    const maxSide = 768;
+    const maxSide = 1600;
     const scale = Math.min(1.0, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const w = Math.max(224, Math.round(img.naturalWidth * scale));
     const h = Math.max(224, Math.round(img.naturalHeight * scale));
@@ -208,10 +209,12 @@ async function compressForMobileUpload(blob) {
     c.width = w;
     c.height = h;
     const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
-    const out = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.88));
+    const out = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.95));
     return out && out.size < blob.size ? out : blob;
   } catch {
     return blob;
@@ -358,15 +361,20 @@ async function applyCropAndAnalyze() {
   const sw = Math.min(cropImg.naturalWidth - sx, Math.round(cropRect.size * scaleX));
   const sh = Math.min(cropImg.naturalHeight - sy, Math.round(cropRect.size * scaleY));
 
-  const outSize = Math.max(224, Math.min(640, Math.max(sw, sh)));
+  const scaleCap = Math.min(1.0, 1600 / Math.max(1, sw, sh));
+  const outW = Math.max(1, Math.round(sw * scaleCap));
+  const outH = Math.max(1, Math.round(sh * scaleCap));
   const off = document.createElement("canvas");
-  off.width = outSize;
-  off.height = outSize;
-  off.getContext("2d").drawImage(cropImg, sx, sy, sw, sh, 0, 0, outSize, outSize);
+  off.width = outW;
+  off.height = outH;
+  const octx = off.getContext("2d");
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = "high";
+  octx.drawImage(cropImg, sx, sy, sw, sh, 0, 0, outW, outH);
 
-  const croppedBlob = await new Promise((res) => off.toBlob(res, "image/jpeg", 0.94));
+  const croppedBlob = await new Promise((res) => off.toBlob(res, "image/png"));
   isCropped = true;
-  loadImageFile(croppedBlob, "cropped_" + currentFilename.replace(/^cropped_/, ""), true);
+  loadImageFile(croppedBlob, "cropped_" + currentFilename.replace(/^cropped_/, "").replace(/\.\w+$/, ".png"), true);
 }
 
 function resetOriginalCrop() {

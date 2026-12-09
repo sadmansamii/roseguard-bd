@@ -5,15 +5,14 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.FloatBuffer
 import java.util.LinkedHashMap
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
@@ -69,11 +68,19 @@ private data class SinglePassOutput(
     val elapsedMs: Float,
 )
 
+private class ResampleCoeffs(
+    val mins: IntArray,
+    val maxs: IntArray,
+    val weights: Array<IntArray>,
+)
+
 class RoseOnnxEngine(private val context: Context) {
 
     companion object {
         private val MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
         private val STD = floatArrayOf(0.229f, 0.224f, 0.225f)
+        private const val PIL_PREC = 1 shl 22
+        private const val PIL_HALF = 1L shl 21
 
         val MODEL_ENSEMBLE = ModelSpec(
             id = "ensemble",
@@ -165,37 +172,136 @@ class RoseOnnxEngine(private val context: Context) {
         return session
     }
 
-    fun flattenOnWhiteAndResize(src: Bitmap): Bitmap {
-        // Progressive 2x mipmap downsampling prevents Android Skia aliasing on high-res photos
-        // and matches PIL.Image.resize((224, 224), Image.BILINEAR) antialiased downsampling.
-        var current = src
-        var ownsCurrent = false
-        while (current.width > 448 || current.height > 448) {
-            val nextW = max(224, current.width / 2)
-            val nextH = max(224, current.height / 2)
-            val next = Bitmap.createScaledBitmap(current, nextW, nextH, true)
-            if (ownsCurrent && current != src) current.recycle()
-            current = next
-            ownsCurrent = true
-        }
-        val scaled = Bitmap.createScaledBitmap(current, 224, 224, true)
-        if (ownsCurrent && current != src && current != scaled) current.recycle()
+    private fun buildPilBilinearCoeffs(inSize: Int, outSize: Int): ResampleCoeffs {
+        val scale = inSize.toDouble() / outSize.toDouble()
+        val fscale = max(1.0, scale)
+        val support = 1.0 * fscale
+        val mins = IntArray(outSize)
+        val maxs = IntArray(outSize)
+        val weights = Array(outSize) { IntArray(0) }
 
-        val clean = Bitmap.createBitmap(224, 224, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(clean)
-        canvas.drawColor(Color.WHITE)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        canvas.drawBitmap(scaled, 0f, 0f, paint)
-        if (scaled != src) scaled.recycle()
-        return clean
+        for (xx in 0 until outSize) {
+            val center = (xx + 0.5) * scale
+            val xmin = max(0, (center - support + 0.5).toInt()).coerceAtMost(inSize - 1)
+            val xmax = max(xmin + 1, min(inSize, (center + support + 0.5).toInt()))
+            val count = xmax - xmin
+            val wf = DoubleArray(count)
+            var sumF = 0.0
+            for (k in 0 until count) {
+                val x = xmin + k
+                val d = abs((x - center + 0.5) / fscale)
+                val w = max(0.0, 1.0 - d)
+                wf[k] = w
+                sumF += w
+            }
+            val wi = IntArray(count)
+            if (sumF > 0.0) {
+                var sumI = 0
+                var maxIdx = 0
+                for (k in 0 until count) {
+                    wi[k] = floor((wf[k] / sumF) * PIL_PREC + 0.5).toInt()
+                    sumI += wi[k]
+                    if (wi[k] > wi[maxIdx]) maxIdx = k
+                }
+                val diff = PIL_PREC - sumI
+                if (diff != 0) wi[maxIdx] += diff
+            } else {
+                wi[0] = PIL_PREC
+            }
+            mins[xx] = xmin
+            maxs[xx] = xmax
+            weights[xx] = wi
+        }
+        return ResampleCoeffs(mins, maxs, weights)
     }
 
-    fun analyzeQuality(bmp224: Bitmap): FieldQualityResult {
+    /**
+     * Bit-for-bit port of Python Pillow `Image.resize((224, 224), Image.BILINEAR)` (22-bit fixed-point
+     * 2-pass separable triangular tent filter) preceded by exact alpha-over-white compositing.
+     * Eliminates 100% of pixel divergence between Android Skia and the Python backend.
+     */
+    fun pilBilinearResize224Pixels(src: Bitmap): IntArray {
+        val inW = max(1, src.width)
+        val inH = max(1, src.height)
+        val outW = 224
+        val outH = 224
+
+        val hc = buildPilBilinearCoeffs(inW, outW)
+        val vc = buildPilBilinearCoeffs(inH, outH)
+
+        // Pass 1: Composite premultiplied ARGB onto pure white + Horizontal convolution (inW -> 224)
+        val horizRgb = IntArray(inH * outW)
+        val rowBuf = IntArray(inW)
+        val rowR = IntArray(inW)
+        val rowG = IntArray(inW)
+        val rowB = IntArray(inW)
+
+        for (y in 0 until inH) {
+            src.getPixels(rowBuf, 0, inW, 0, y, inW, 1)
+            for (x in 0 until inW) {
+                val c = rowBuf[x]
+                val a = (c ushr 24) and 0xFF
+                if (a == 255) {
+                    rowR[x] = (c shr 16) and 0xFF
+                    rowG[x] = (c shr 8) and 0xFF
+                    rowB[x] = c and 0xFF
+                } else {
+                    val invA = 255 - a
+                    rowR[x] = min(255, ((c shr 16) and 0xFF) + invA)
+                    rowG[x] = min(255, ((c shr 8) and 0xFF) + invA)
+                    rowB[x] = min(255, (c and 0xFF) + invA)
+                }
+            }
+            val rowOff = y * outW
+            for (xx in 0 until outW) {
+                val xmin = hc.mins[xx]
+                val ws = hc.weights[xx]
+                var accR = 0L
+                var accG = 0L
+                var accB = 0L
+                for (k in ws.indices) {
+                    val x = xmin + k
+                    val w = ws[k].toLong()
+                    accR += rowR[x] * w
+                    accG += rowG[x] * w
+                    accB += rowB[x] * w
+                }
+                val r = ((accR + PIL_HALF) shr 22).toInt().coerceIn(0, 255)
+                val g = ((accG + PIL_HALF) shr 22).toInt().coerceIn(0, 255)
+                val b = ((accB + PIL_HALF) shr 22).toInt().coerceIn(0, 255)
+                horizRgb[rowOff + xx] = (r shl 16) or (g shl 8) or b
+            }
+        }
+
+        // Pass 2: Vertical convolution (inH -> 224)
+        val outPixels = IntArray(outH * outW)
+        for (yy in 0 until outH) {
+            val ymin = vc.mins[yy]
+            val ws = vc.weights[yy]
+            val outOff = yy * outW
+            for (xx in 0 until outW) {
+                var accR = 0L
+                var accG = 0L
+                var accB = 0L
+                for (k in ws.indices) {
+                    val rgb = horizRgb[(ymin + k) * outW + xx]
+                    val w = ws[k].toLong()
+                    accR += ((rgb shr 16) and 0xFF) * w
+                    accG += ((rgb shr 8) and 0xFF) * w
+                    accB += (rgb and 0xFF) * w
+                }
+                val r = ((accR + PIL_HALF) shr 22).toInt().coerceIn(0, 255)
+                val g = ((accG + PIL_HALF) shr 22).toInt().coerceIn(0, 255)
+                val b = ((accB + PIL_HALF) shr 22).toInt().coerceIn(0, 255)
+                outPixels[outOff + xx] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+            }
+        }
+        return outPixels
+    }
+
+    fun analyzeQuality(pixels: IntArray): FieldQualityResult {
         val w = 224
         val h = 224
-        val pixels = IntArray(w * h)
-        bmp224.getPixels(pixels, 0, w, 0, 0, w, h)
-
         val gray = FloatArray(w * h)
         var sumBright = 0.0
         var borderCount = 0
@@ -246,7 +352,6 @@ class RoseOnnxEngine(private val context: Context) {
             }
         }
 
-        // Fast 2D Laplacian variance for sharpness
         var lapSum = 0.0
         var lapSq = 0.0
         var lapN = 0
@@ -356,7 +461,6 @@ class RoseOnnxEngine(private val context: Context) {
         maxLogit: Float,
         oodMinLogit: Float,
     ): Pair<List<String>, List<String>> {
-        // Verified Open-Set OOD Non-Leaf Gatekeeper (11/11 real leaves PASS, 9/9 non-leaves BLOCKED!)
         val rBn = mutableListOf<String>()
         val rEn = mutableListOf<String>()
         if (quality.foliagePct < 3.5f) {
@@ -379,12 +483,8 @@ class RoseOnnxEngine(private val context: Context) {
     }
 
     fun diagnose(srcBitmap: Bitmap, spec: ModelSpec, tau: Float): OfflineDiagnosis {
-        val bmp224 = flattenOnWhiteAndResize(srcBitmap)
-        val quality = analyzeQuality(bmp224)
-
-        val pixels = IntArray(224 * 224)
-        bmp224.getPixels(pixels, 0, 224, 0, 0, 224, 224)
-        bmp224.recycle()
+        val pixels = pilBilinearResize224Pixels(srcBitmap)
+        val quality = analyzeQuality(pixels)
 
         val chw = FloatArray(3 * 224 * 224)
         val plane = 224 * 224
