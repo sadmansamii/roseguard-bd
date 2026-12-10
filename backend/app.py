@@ -221,7 +221,7 @@ async def save_adaptation_sample(
     file: UploadFile = File(...),
     confirmed_label: str = Form(...),
     predicted_label: str = Form(""),
-    nursery_location: str = Form("Birulia / Savar"),
+    nursery_location: str = Form("Birulia, Savar"),
     notes: str = Form(""),
 ):
     """
@@ -262,7 +262,7 @@ async def save_adaptation_sample(
             "sha256": sha,
             "confirmed_label": confirmed_label,
             "predicted_label": predicted_label,
-            "nursery_location": nursery_location.strip() or "Birulia / Savar",
+            "nursery_location": nursery_location.strip() or "Birulia, Savar",
             "notes": notes.strip(),
         })
 

@@ -1,33 +1,56 @@
----
-title: RoseGuard BD
-emoji: 🌹
-colorFrom: green
-colorTo: pink
-sdk: docker
-app_port: 7860
-short_description: Calibrated on-device AI rose leaf screening for BD farmers
----
-
 # RoseGuard BD (গোলাপ-রক্ষক) — Calibrated ONNX Rose Leaf Disease Screening Platform
 
-**App Developer & Lead Researcher:** Sadman Sami (`0242310005101921`, Dept. of CSE, Daffodil International University)  
-**DIU CSE FYDP 2026 Research Repository:** https://github.com/sadmansamii/rose-leaf-disease-fydp
+**Live Web App:** https://roseguard-bd.onrender.com/  
+**Direct Offline Android APK (v1.3, 158 MB, 100% Offline):** [Download RoseGuard_BD_Offline.apk](https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk)  
+**DIU CSE FYDP 2026 Research Archive:** https://github.com/sadmansamii/rose-leaf-disease-fydp
+
+**Lead Researcher & Principal System Developer:** Sadman Sami (`0242310005101921`, Dept. of CSE, Daffodil International University)  
+**Team Member:** Md Ashiqur Rahman (`0242310005101226`, Dept. of CSE, Daffodil International University)  
+**Supervisors:** Mayen Uddin Mojumdar (Supervisor) & Md. Sadekur Rahman (Co-Supervisor), Dept. of CSE, DIU
 
 ---
 
-## Why This Implementation Goes Beyond Q1 Research
+## Overview
 
-Built directly for **Bangladeshi rose nurseries (Savar, Birulia / Golap Gram, Sadullahpur, Jashore)** while operationalizing every core scientific contribution from our thesis & Springer CIS 40747 manuscript:
+Built for **Bangladeshi commercial rose nurseries (Birulia–Sadullahpur in Savar [Golap Gram], and Jashore)** while operationalizing every verified scientific contribution from our DIU CSE FYDP 2026 thesis:
 
-1. **Bangla-First Outdoor Farmer Mode (`👨‍🌾 কৃষক মোড`) + Instant English Switch:**
-   - Huge touch-friendly camera/upload buttons (`capture="environment"` on mobile), high-contrast outdoor readability, **🔊 One-Tap Bangla Voice Read-Out**, **DAE-aligned non-chemical & spray guidance**, **Rose Mosaic Viral No-Spray Money-Saving Warning**, **One-Tap Bangladesh Krishi Call Center (`16123`)**, and an **Offline Field Diary (`localStorage`)** with automatic **Nursery Outbreak Alerts**.
-2. **Real-Time Midday Sunlight Glare & Blur Guard:**
-   - Directly targets our paper's #1 outdoor failure discovery (`Powdery Mildew 0.00` recall under harsh midday sun glare): measures specular glare %, Laplacian sharpness, exposure, and leaf foliage ratio before diagnosis and prompts farmers in Bangla to shade the leaf with their hand.
-3. **Live Multi-Model Pareto Engine (`ONNX Runtime`) + Temperature Calibration (`T*`) + Selective Abstention (`τ`):**
-   - Runs **4 real stamped ONNX Opset 17 models** (`MobileNetV3-Large FP32`, `Swin-Tiny INT8`, `ConvNeXt-Tiny INT8`, `ResNet-50 INT8`) plus our **Calibrated Top-3 Soft-Voting Ensemble** (`Swin-Tiny + ConvNeXt-Tiny + ResNet-50`) with verified validation-fitted `T*` and interactive `τ` abstention (`0.00 → 0.98`).
-4. **Live Model-Faithful XAI Lesion Heatmap (`Gaussian σ=15` Deletion Saliency):**
-   - Computes a real-time lesion attention heatmap in `~350 ms` on CPU using our paper's exact `σ=15` Gaussian-blur baseline, displaying live **Top-20% Deletion Confidence Drop %**, **Outer-10% Border Energy %**, and **Top-Left `(0,0)` Corner Energy %**.
-5. **Cross-Site Field Adaptation Feedback Loop (`5%=155 / 10%=312 / 20%=629`):**
-   - Collects agronomist-verified nursery photos with **SHA-256 duplicate blocking** and 1-click ZIP+CSV export ready for replay-buffered (`420`-image) cross-site fine-tuning.
-6. **Verified Paper Telemetry & Embedded ONNX Binary Authorship Stamps:**
-   - Interactive Lab charts for Internal vs. Outdoor vs. 20%-Adapted accuracy, Realme 10 FP32 vs. INT8 hardware latency discovery, Causal `Conv2d zeros → reflect` corner elimination (`75.10% → 0.00%`), Leakage Audit (`99.75%` RoseLeafSet overlap), and cryptographic binary authorship stamps.
+1. **Dual Synchronized Deployments (Live Web App + 100% Offline Native Android APK v1.3):**
+   - **Web App (`FastAPI` + `ONNX Runtime 1.32.0`):** Deployed live at [roseguard-bd.onrender.com](https://roseguard-bd.onrender.com/) with a clean minimalist **Scan** view and an interactive **Researcher Lab** view.
+   - **100% Offline Native Android APK (`Kotlin` + `ONNX Runtime Android 1.32.0`, `v1.3`, `158 MB`):** Runs all embedded quantized INT8 and FP32 models completely offline on-device (airplane-mode ready) with zero cloud dependency.
+2. **Calibrated Top-3 Soft-Voting Ensemble (Default) + Single-Model Switching:**
+   - Defaults on both Web and Android APK to our verified **Calibrated Top-3 Soft-Voting Ensemble** (`Swin-Tiny INT8` + `ConvNeXt-Tiny INT8` + `ResNet-50 INT8`, `80.77 MB` total) using validation-fitted scalar temperature scaling (`T* = 2.06 / 1.43 / 1.90`) and live `3/3` cross-family agreement reporting.
+   - Also supports one-tap single-model switching, including **`MobileNetV3-Large FP32`** (`13.22 MB`, `28.12 ms` / `35.6 FPS` on Realme 10) for ultra-fast preview.
+3. **100% Bit-Exact Web ↔ Android APK Preprocessing Parity:**
+   - The native Android inference engine implements Python Pillow's exact **22-bit fixed-point two-pass triangular bilinear resampler** (`Image.BILINEAR`), strict `sRGB` color-space decoding, full 8-mode EXIF orientation handling, and pre-resize alpha compositing—eliminating pixel drift between server and smartphone predictions.
+4. **Minimalist Bilingual Field UX (`EN` / `বাংলা`) & Safety Guardrails:**
+   - **English-first minimalist interface** with a **1-tap concise `বাংলা` toggle**, **interactive touch leaf cropper**, **offline Bangla voice read-out (TTS)**, **DAE-aligned non-chemical first-response guidance**, **Rose Mosaic viral no-spray warning**, **one-tap Bangladesh Krishi Call Center (`16123`)**, and a **local Nursery Scan Diary**.
+   - **Open-Set OOD Non-Leaf Gatekeeper + Selective Abstention (`τ`, default `0.75`):** Flags non-leaf frames and low-confidence uncertain photos instead of emitting hazardous false-healthy calls, paired with a real-time **midday sunlight glare & sharpness check**.
+5. **On-Demand Causal Lesion XAI & Researcher Lab:**
+   - Computes live **`σ = 15` Gaussian-blur deletion saliency heatmaps** highlighting exact lesion attention along with border/corner energy telemetry, plus interactive multi-model comparison, SHA-256 duplicate-guarded cross-site adaptation collection, verified Realme 10 benchmarks, and cryptographic ONNX binary stamps.
+
+---
+
+## Embedded Verified ONNX Models (`ONNX Runtime 1.32.0`, Opset 17)
+
+| Model | Family | Disk Size | Realme 10 4T Latency | Role in RoseGuard BD |
+|---|---|---:|---:|---|
+| **Calibrated Top-3 Ensemble** (`Swin-T` + `ConvNeXt-T` + `ResNet-50` INT8) | Multi-Family Soft-Voting | `80.77 MB` | `485.53 ms` | **Default High-Accuracy Mode** (`98.60%` internal, `3/3` consensus) |
+| **Swin-Tiny (`INT8`)** | Hierarchical Vision Transformer | `29.85 MB` | `126.89 ms` (`7.9 FPS`) | Top single-model internal accuracy (`98.33%`) |
+| **ConvNeXt-Tiny (`INT8`)** | Modern Depthwise ConvNet | `27.32 MB` | `246.80 ms` (`4.1 FPS`) | Best zero-shot outdoor (`64.08%`) & adapted (`89.50%`) transfer |
+| **ResNet-50 (`INT8`)** | Classic Residual CNN | `23.60 MB` | `111.84 ms` (`8.9 FPS`) | `2.16×` dense INT8 ARM64 speedup; cleanest Grad-CAM borders |
+| **MobileNetV3-Large (`FP32`)** | Lightweight Edge CNN | `13.22 MB` | **`28.12 ms` (`35.6 FPS`)** | Ultra-fast live preview mode |
+
+---
+
+## Install & Run Locally
+
+### Android Offline APK (No Internet Required)
+1. Download [`RoseGuard_BD_Offline.apk`](https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk) (`v1.3`, `158 MB`).
+2. Uninstall any older preview build (`v1.0`–`v1.2`), tap the APK on your Android phone (`Android 7.0+ / API 24+`), and install.
+
+### Local Web Server (Python 3.10+)
+```bash
+pip install -r requirements.txt
+uvicorn backend.app:app --host 0.0.0.0 --port 7860
+```
+Open `http://localhost:7860` in your browser.

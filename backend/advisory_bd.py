@@ -1,6 +1,6 @@
 """
 RoseGuard BD — Bangladeshi Rose Farmer Advisory Knowledge Base & Verified Paper Telemetry.
-Tailored for commercial rose nurseries in Savar, Birulia (Golap Gram), Sadullahpur, and Jashore.
+Tailored for commercial rose nurseries in Birulia–Sadullahpur (Savar, Dhaka) and Jashore.
 Author: Sadman Sami | DIU CSE FYDP 2026 | https://github.com/sadmansamii/rose-leaf-disease-fydp
 """
 
