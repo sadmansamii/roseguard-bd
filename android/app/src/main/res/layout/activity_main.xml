@@ -865,7 +865,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:paddingVertical="8dp"
-                android:text="RoseGuard BD v1.3 (Offline · Exact PIL Sync) · Developed by Sadman Sami (DIU CSE)"
+                android:text="RoseGuard BD v1.4 (Offline · Exact PIL Sync) · Developed by Sadman Sami (DIU CSE)"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
 

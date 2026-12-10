@@ -1,7 +1,7 @@
 # RoseGuard BD (গোলাপ-রক্ষক) — Calibrated ONNX Rose Leaf Disease Screening Platform
 
 **Live Web App:** https://roseguard-bd.onrender.com/  
-**Direct Offline Android APK (v1.3, 158 MB, 100% Offline):** [Download RoseGuard_BD_Offline.apk](https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk)  
+**Direct Offline Android APK (v1.4, 158 MB, 100% Offline):** [Download RoseGuard_BD_Offline.apk](https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk)  
 **DIU CSE FYDP 2026 Research Archive:** https://github.com/sadmansamii/rose-leaf-disease-fydp
 
 **Lead Researcher & Principal System Developer:** Sadman Sami (`0242310005101921`, Dept. of CSE, Daffodil International University)  
@@ -14,9 +14,9 @@
 
 Built for **Bangladeshi commercial rose nurseries (Birulia–Sadullahpur in Savar [Golap Gram], and Jashore)** while operationalizing every verified scientific contribution from our DIU CSE FYDP 2026 thesis:
 
-1. **Dual Synchronized Deployments (Live Web App + 100% Offline Native Android APK v1.3):**
+1. **Dual Synchronized Deployments (Live Web App + 100% Offline Native Android APK v1.4):**
    - **Web App (`FastAPI` + `ONNX Runtime 1.32.0`):** Deployed live at [roseguard-bd.onrender.com](https://roseguard-bd.onrender.com/) with a clean minimalist **Scan** view and an interactive **Researcher Lab** view.
-   - **100% Offline Native Android APK (`Kotlin` + `ONNX Runtime Android 1.32.0`, `v1.3`, `158 MB`):** Runs all embedded quantized INT8 and FP32 models completely offline on-device (airplane-mode ready) with zero cloud dependency.
+   - **100% Offline Native Android APK (`Kotlin` + `ONNX Runtime Android 1.32.0`, `v1.4`, `158 MB`):** Runs all embedded quantized INT8 and FP32 models completely offline on-device (airplane-mode ready) with zero cloud dependency.
 2. **Calibrated Top-3 Soft-Voting Ensemble (Default) + Single-Model Switching:**
    - Defaults on both Web and Android APK to our verified **Calibrated Top-3 Soft-Voting Ensemble** (`Swin-Tiny INT8` + `ConvNeXt-Tiny INT8` + `ResNet-50 INT8`, `80.77 MB` total) using validation-fitted scalar temperature scaling (`T* = 2.06 / 1.43 / 1.90`) and live `3/3` cross-family agreement reporting.
    - Also supports one-tap single-model switching, including **`MobileNetV3-Large FP32`** (`13.22 MB`, `28.12 ms` / `35.6 FPS` on Realme 10) for ultra-fast preview.
@@ -45,8 +45,8 @@ Built for **Bangladeshi commercial rose nurseries (Birulia–Sadullahpur in Sava
 ## Install & Run Locally
 
 ### Android Offline APK (No Internet Required)
-1. Download [`RoseGuard_BD_Offline.apk`](https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk) (`v1.3`, `158 MB`).
-2. Uninstall any older preview build (`v1.0`–`v1.2`), tap the APK on your Android phone (`Android 7.0+ / API 24+`), and install.
+1. Download [`RoseGuard_BD_Offline.apk`](https://github.com/sadmansamii/roseguard-bd/releases/latest/download/RoseGuard_BD_Offline.apk) (`v1.4`, `158 MB`).
+2. Uninstall any older preview build (`v1.0`–`v1.3`), tap the APK on your Android phone (`Android 7.0+ / API 24+`), and install.
 
 ### Local Web Server (Python 3.10+)
 ```bash

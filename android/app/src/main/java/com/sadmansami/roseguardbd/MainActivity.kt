@@ -415,10 +415,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val demos = listOf(
             Triple("samples/lab_black_spot.jpg", "Black Spot", "কালো দাগ"),
             Triple("samples/lab_downy_mildew.jpg", "Downy", "ডাউনি"),
-            Triple("samples/lab_fresh_leaf.jpg", "Healthy", "সুস্থ"),
+            Triple("samples/lab_fresh_leaf.jpg", "Fresh", "সুস্থ"),
             Triple("samples/lab_insect_hole.jpg", "Insect", "পোকা"),
+            Triple("samples/lab_powdery_mildew.jpg", "Powdery", "পাউডারি"),
+            Triple("samples/lab_rose_mosaic.jpg", "Mosaic", "মোজাইক"),
             Triple("samples/lab_rose_rust.jpg", "Rust", "রাস্ট"),
-            Triple("samples/field_birulia_downy.jpg", "Field", "মাঠ"),
         )
         layoutDemoSamples.removeAllViews()
         val d = resources.displayMetrics.density
