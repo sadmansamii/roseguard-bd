@@ -74,17 +74,15 @@ def health():
 
 @app.get("/api/samples")
 def list_samples():
-    """Built-in real rose leaf test samples (7 clean classes + 2 real Birulia outdoor Ext-284 photos)."""
+    """Built-in clean watermark-free test samples (all 7 classes from the 13,306 primary dataset)."""
     catalog = [
-        {"file": "lab_black_spot.jpg", "label": "Black Spot", "label_bn": "কালো দাগ (ল্যাব)", "type": "lab"},
-        {"file": "lab_downy_mildew.jpg", "label": "Downy Mildew", "label_bn": "ডাউনি মিলডিউ (ল্যাব)", "type": "lab"},
-        {"file": "lab_fresh_leaf.jpg", "label": "Fresh Leaf", "label_bn": "সুস্থ পাতা (ল্যাব)", "type": "lab"},
-        {"file": "lab_insect_hole.jpg", "label": "Insect Hole", "label_bn": "পোকার ছিদ্র (ল্যাব)", "type": "lab"},
-        {"file": "lab_powdery_mildew.jpg", "label": "Powdery Mildew", "label_bn": "পাউডারি মিলডিউ (ল্যাব)", "type": "lab"},
-        {"file": "lab_rose_mosaic.jpg", "label": "Rose Mosaic", "label_bn": "রোজ মোজাইক (ল্যাব)", "type": "lab"},
-        {"file": "lab_rose_rust.jpg", "label": "Rose Rust", "label_bn": "রোজ রাস্ট (ল্যাব)", "type": "lab"},
-        {"file": "field_birulia_downy.jpg", "label": "Downy Mildew", "label_bn": "☀️ বিরুলিয়া বাগান — ডাউনি মিলডিউ", "type": "field"},
-        {"file": "field_birulia_powdery.jpg", "label": "Powdery Mildew", "label_bn": "☀️ বিরুলিয়া বাগান — পাউডারি মিলডিউ (রোদ)", "type": "field"},
+        {"file": "lab_black_spot.jpg", "label": "Black Spot", "label_bn": "কালো দাগ", "type": "lab"},
+        {"file": "lab_downy_mildew.jpg", "label": "Downy Mildew", "label_bn": "ডাউনি মিলডিউ", "type": "lab"},
+        {"file": "lab_fresh_leaf.jpg", "label": "Fresh Leaf", "label_bn": "সুস্থ পাতা", "type": "lab"},
+        {"file": "lab_insect_hole.jpg", "label": "Insect Hole", "label_bn": "পোকার ছিদ্র", "type": "lab"},
+        {"file": "lab_powdery_mildew.jpg", "label": "Powdery Mildew", "label_bn": "পাউডারি মিলডিউ", "type": "lab"},
+        {"file": "lab_rose_mosaic.jpg", "label": "Rose Mosaic", "label_bn": "রোজ মোজাইক", "type": "lab"},
+        {"file": "lab_rose_rust.jpg", "label": "Rose Rust", "label_bn": "রোজ রাস্ট", "type": "lab"},
     ]
     return [c for c in catalog if os.path.exists(os.path.join(SAMPLES_DIR, c["file"]))]
 
