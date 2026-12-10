@@ -532,7 +532,7 @@ function stopLiveCamera() {
 }
 
 async function selectSample(sample) {
-  const res = await fetch(`/samples/${sample.file}`);
+  const res = await fetch(`/samples/${sample.file}?v=14`, { cache: "no-cache" });
   const blob = await res.blob();
   loadImageFile(blob, sample.file);
 }
@@ -546,7 +546,7 @@ function renderSamples() {
     btn.className = "sample-chip";
     const shortEn = s.label.replace("Leaf", "").replace("Birulia ", "").trim();
     const shortBn = s.label_bn.replace("বিরুলিয়া ", "").trim();
-    btn.innerHTML = `<img src="/samples/${s.file}" alt="${s.label}" loading="lazy" /><small>${
+    btn.innerHTML = `<img src="/samples/${s.file}?v=14" alt="${s.label}" loading="lazy" /><small>${
       currentLang === "bn" ? shortBn : shortEn
     }</small>`;
     btn.onclick = () => selectSample(s);
